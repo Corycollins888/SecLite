@@ -276,6 +276,10 @@ To give a Windows shortcut the app icon, set its icon location to `assets\seclit
 - Updates are manual. SecLite does not check for or download updates in the background; download a newer setup and install it over the old version. Reports in Documents are preserved.
 - Windows 10 and 11 desktops and laptops on x64, x86, or ARM64, plus a best-effort ARM32 portable build. No macOS, Linux, phone, or tablet builds. Stock Windows RT cannot run third-party installers and ships an older browser, so the ARM32 package is aimed at IoT/legacy devices and advanced use rather than a normal RT install.
 
+## Scheduled-scan alerts
+
+When running with `-Quiet` (e.g., via a scheduled task), SecLite automatically compares the current scan against the most recent prior report in the reports folder. If any control regressed, an alert is written to `reports\seclite-alerts.log`. Toast notifications are attempted via the Windows 10/11 notification API (visual display is unverified). Event Log alerts require the `SecLite` event source to be registered by an administrator — run `Schedule-Scan.ps1` elevated to register it.
+
 ## Untested / not yet verified
 
 The following items are implemented but have not been exercised end-to-end on a real machine:

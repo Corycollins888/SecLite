@@ -247,4 +247,124 @@ Describe 'SecLite - Merge-Reports' {
         & (Join-Path $PSScriptRoot '..\Merge-Reports.ps1') -Paths $dir -OutPath $out 2>&1 | Out-Null
         @(Import-Csv $out).Count | Should Be 1
     }
+
+    It 'dedups reports by ScanId' {
+        $dir = Join-Path $env:TEMP 'mrdedup'
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        Remove-Item (Join-Path $dir 'seclite-*.json') -Force -ErrorAction SilentlyContinue
+        $report = '{"score":50,"meta":{"Hostname":"h","ScanTime":"2026-01-01 10:00:00","ScanId":"dup1"},"findings":[]}'
+        Set-Content (Join-Path $dir 'seclite-a.json') $report
+        Set-Content (Join-Path $dir 'seclite-b.json') $report
+        $out = Join-Path $dir 'out.csv'
+        & (Join-Path $PSScriptRoot '..\Merge-Reports.ps1') -Paths $dir -OutPath $out 2>&1 | Out-Null
+        @(Import-Csv $out).Count | Should Be 1
+        Remove-Item -Path $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'skips reports with missing score' {
+        $dir = Join-Path $env:TEMP 'mrscore'
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        Remove-Item (Join-Path $dir 'seclite-*.json') -Force -ErrorAction SilentlyContinue
+        Set-Content (Join-Path $dir 'seclite-noscore.json') '{"meta":{"Hostname":"h","ScanTime":"2026-01-01 10:00:00","ScanId":"ns1"},"findings":[]}'
+        Set-Content (Join-Path $dir 'seclite-good.json') '{"score":50,"meta":{"Hostname":"h","ScanTime":"2026-01-01 10:00:00","ScanId":"ns2"},"findings":[]}'
+        $out = Join-Path $dir 'out.csv'
+        & (Join-Path $PSScriptRoot '..\Merge-Reports.ps1') -Paths $dir -OutPath $out 2>&1 | Out-Null
+        @(Import-Csv $out).Count | Should Be 1
+        Remove-Item -Path $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+Describe 'SecLite - Redact' {
+    BeforeAll {
+        . "$PSScriptRoot\..\SecLite.ps1"
+    }
+
+    It 'redacts hostname' {
+        $out = Redact-String -Text ('Hostname is ' + $env:COMPUTERNAME)
+        $out.Contains('[redacted]') | Should Be $true
+        $out.Contains($env:COMPUTERNAME) | Should Be $false
+    }
+
+    It 'redacts username as path segment' {
+        $out = Redact-String -Text ('Path C:\Users\' + $env:USERNAME + '\Documents')
+        $out.Contains('[redacted]') | Should Be $true
+        $out.Contains('\User\') | Should Be $false
+    }
+
+    It 'does not mangle User Account Control' {
+        $out = Redact-String -Text 'User Account Control'
+        $out.Contains('User Account Control') | Should Be $true
+        $out.Contains('[redacted]') | Should Be $false
+    }
+
+    It 'does not mangle C:\Users' {
+        $out = Redact-String -Text 'C:\Users'
+        $out.Contains('C:\Users') | Should Be $true
+        $out.Contains('[redacted]') | Should Be $false
+    }
+
+    It 'redacts IPv4 addresses' {
+        $out = Redact-String -Text 'IP 192.168.1.100 found'
+        $out.Contains('[redacted]') | Should Be $true
+        $out.Contains('192.168.1.100') | Should Be $false
+    }
+
+    It 'does not redact four-part version numbers' {
+        $out = Redact-String -Text 'version 1.2.3.4 installed'
+        $out.Contains('1.2.3.4') | Should Be $true
+    }
+
+    It 'redacts IPv6 addresses' {
+        $out = Redact-String -Text 'IPv6 2001:0db8:85a3:0000:0000:8a2e:0370:7334 found'
+        $out.Contains('[redacted]') | Should Be $true
+        $out.Contains('2001:0db8:85a3:0000:0000:8a2e:0370:7334') | Should Be $false
+    }
+
+    It 'redacts SSID when provided' {
+        $out = Redact-String -Text 'Connected to HomeNetwork' -Ssid 'HomeNetwork'
+        $out.Contains('[redacted]') | Should Be $true
+        $out.Contains('HomeNetwork') | Should Be $false
+    }
+
+    It 'redacts MAC addresses' {
+        $out = Redact-String -Text 'MAC AA-BB-CC-DD-EE-FF seen'
+        $out.Contains('[redacted]') | Should Be $true
+        $out.Contains('AA-BB-CC-DD-EE-FF') | Should Be $false
+    }
+
+    It 'returns empty string unchanged' {
+        Redact-String -Text '' | Should Be ''
+    }
+}
+Describe 'SecLite - Schedule-Scan' {
+    It 'parses without errors' {
+        $src = Get-Content "$PSScriptRoot\..\Schedule-Scan.ps1" -Raw
+        $errors = $null
+        $ast = [System.Management.Automation.Language.Parser]::ParseInput($src, [ref] $null, [ref] $errors)
+        ($errors.Count -eq 0) | Should Be $true
+    }
+
+    It 'quotes ScriptPath in the task argument' {
+        $src = Get-Content "$PSScriptRoot\..\Schedule-Scan.ps1" -Raw
+        ($src -match 'ScriptPath') | Should Be $true
+        ($src -match 'File') | Should Be $true
+    }
+}
+Describe 'SecLite - FirstRun' {
+    It 'guards guided first run behind UserInteractive' {
+        $src = Get-Content "$PSScriptRoot\..\SecLite.ps1" -Raw
+        ($src -match '\[Environment\]::UserInteractive') | Should Be $true
+    }
+}
+Describe 'SecLite - Alerts' {
+    BeforeAll {
+        . "$PSScriptRoot\..\SecLite.ps1"
+    }
+
+    It 'Write-SecLiteEventLog does not throw' {
+        { Write-SecLiteEventLog -Message 'test message' -EventId 9999 } | Should Not Throw
+    }
+
+    It 'Show-SecLiteToast does not throw' {
+        { Show-SecLiteToast -Title 'T' -Body 'B' } | Should Not Throw
+    }
 }

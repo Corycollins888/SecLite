@@ -2191,6 +2191,31 @@ function Get-Score {
 }
 
 # ---------------------------------------------------------------------------
+# Redaction (scrubs PII from report text when -Redact is set)
+# ---------------------------------------------------------------------------
+
+function Redact-String {
+    param([string]$Text, [string]$Ssid = '')
+    if ([string]::IsNullOrEmpty($Text)) { return $Text }
+    $r = $Text
+    if ($env:COMPUTERNAME) { $r = $r -replace [regex]::Escape($env:COMPUTERNAME), '[redacted]' }
+    # Redact username only as a path segment (preceded by \ or /) to avoid
+    # mangling product names like "User Account Control" or the generic "C:\Users".
+    if ($env:USERNAME) { $r = $r -replace ('([\\/])' + [regex]::Escape($env:USERNAME) + '\b'), '$1[redacted]' }
+    # Redact IPv4 addresses but not four-part version numbers (preceded by v/version/build).
+    $r = $r -replace '(?<!v)(?<!version )(?<!build )\b(?:\d{1,3}\.){3}\d{1,3}\b', '[redacted]'
+    # Redact IPv6 addresses (full and compressed forms).
+    $r = $r -replace '\b(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{1,4}\b', '[redacted]'
+    $r = $r -replace '\b(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}\b', '[redacted]'
+    $r = $r -replace '(?:[0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}', '[redacted]'
+    if ($env:USERPROFILE) { $r = $r -replace [regex]::Escape($env:USERPROFILE), '[redacted]' }
+    $documents = [Environment]::GetFolderPath('MyDocuments')
+    if ($documents) { $r = $r -replace [regex]::Escape($documents), '[redacted]' }
+    if ($Ssid) { $r = $r -replace [regex]::Escape($Ssid), '[redacted]' }
+    return $r
+}
+
+# ---------------------------------------------------------------------------
 # Baseline diff
 # ---------------------------------------------------------------------------
 
@@ -2475,12 +2500,42 @@ function Show-CheckCatalogue {
 }
 
 # ---------------------------------------------------------------------------
+# Scheduled-scan alerts (visible without a console: Event Log + toast)
+# ---------------------------------------------------------------------------
+
+function Write-SecLiteEventLog {
+    param([string]$Message, [int]$EventId = 2001, [string]$EntryType = 'Information')
+    try {
+        if (-not [System.Diagnostics.EventLog]::SourceExists('SecLite')) {
+            [System.Diagnostics.EventLog]::CreateEventSource('SecLite', 'Application')
+        }
+        $log = New-Object System.Diagnostics.EventLog
+        $log.Source = 'SecLite'
+        $log.WriteEntry($Message, [System.Diagnostics.EventLogEntryType]$EntryType, $EventId)
+    } catch { }
+}
+
+function Show-SecLiteToast {
+    param([string]$Title, [string]$Body)
+    try {
+        $template = [Windows.UI.Notifications.ToastTemplateType]::ToastText02
+        $toastXml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent($template)
+        $textElements = $toastXml.GetElementsByTagName('text')
+        $textElements.Item(0).AppendChild($toastXml.CreateTextNode($Title)) | Out-Null
+        $textElements.Item(1).AppendChild($toastXml.CreateTextNode($Body)) | Out-Null
+        $toast = New-Object Windows.UI.Notifications.ToastNotification($toastXml)
+        $notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('SecLite')
+        $notifier.Show($toast)
+    } catch { }
+}
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
 # Do not run Main when dot-sourced (e.g. by Pester tests).
-$self = (Resolve-Path (Join-Path $PSScriptRoot 'SecLite.ps1')).Path
-if ($PSCommandPath -and (Resolve-Path $PSCommandPath).Path -ne $self) { return }
+$self = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'SecLite.ps1')).Path
+if ($PSCommandPath -and (Resolve-Path -LiteralPath $PSCommandPath).Path -ne $self) { return }
 
 if ($ListChecks) { Show-CheckCatalogue; return }
 
@@ -2520,9 +2575,25 @@ $ctx = Get-Context
 [void](Invoke-Checks -c $ctx)
 Complete-Findings -Config $script:Config
 
+# Redact PII from all finding text fields when -Redact is set
+if ($Redact) {
+    foreach ($f in $script:Findings) {
+        $f.Evidence  = Redact-String -Text $f.Evidence
+        $f.Why       = Redact-String -Text $f.Why
+        $f.Fix       = Redact-String -Text $f.Fix
+        $f.Actual    = Redact-String -Text $f.Actual
+        $f.Expected  = Redact-String -Text $f.Expected
+        $f.FixSteps  = Redact-String -Text $f.FixSteps
+        $f.Undo      = Redact-String -Text $f.Undo
+    }
+}
+
 $telemetry = $null
 if (-not $NoHtml) {
     try { $telemetry = Get-Telemetry -c $ctx } catch { $telemetry = $null }
+    if ($Redact -and $telemetry) {
+        if ($telemetry.netStatus -and $telemetry.netStatus.ssid) { $telemetry.netStatus.ssid = '[redacted]' }
+    }
 }
 
 $stopwatch.Stop()
@@ -2531,6 +2602,23 @@ $duration = [math]::Round($stopwatch.Elapsed.TotalSeconds, 1)
 $score = Get-Score -Findings $script:Findings
 
 $baselineDiff = $null
+# Resolve OutDir early for auto-baseline
+if (-not $OutDir) {
+    if ($env:SECLITE_REPORTS) { $OutDir = $env:SECLITE_REPORTS }
+    elseif (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'installed.json')) {
+        $documents = [Environment]::GetFolderPath('MyDocuments')
+        if (-not $documents) { $documents = Join-Path $env:USERPROFILE 'Documents' }
+        $OutDir = Join-Path $documents 'SecLite Reports'
+    } else { $OutDir = Join-Path $PSScriptRoot 'reports' }
+}
+# Auto-baseline for scheduled/quiet runs: compare against most recent prior report
+if (-not $Baseline -and $Quiet) {
+    if (Test-Path -LiteralPath $OutDir) {
+        $priorReport = Get-ChildItem -LiteralPath $OutDir -Filter 'seclite-*.json' -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($priorReport) { $Baseline = $priorReport.FullName }
+    }
+}
 if ($Baseline) {
     $baselineDiff = Compare-Baseline -BaselinePath $Baseline -CurrentFindings $script:Findings -CurrentScore $score
     if ($baselineDiff -and $baselineDiff.Regressed) {
@@ -2540,7 +2628,15 @@ if ($Baseline) {
         foreach ($r in $baselineDiff.Regressed) {
             Write-Host ('    ! ' + $r.Id + ' regressed') -ForegroundColor Red
         }
+        # Write regression alerts to log file in reports folder
+        $alertLogPath = Join-Path $OutDir 'seclite-alerts.log'
+        if (-not $OutDir) { $OutDir = Join-Path $PSScriptRoot 'reports' }
+        if (-not (Test-Path -LiteralPath $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
+        $alertLogPath = Join-Path $OutDir 'seclite-alerts.log'
+        $alertEntry = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') REGRESSION: $msg"
+        try { Add-Content -LiteralPath $alertLogPath -Value $alertEntry -ErrorAction Stop } catch { }
         # Event Log for scheduled (no-console) runs
+        $eventLogError = $null
         try {
             if (-not [System.Diagnostics.EventLog]::SourceExists('SecLite')) {
                 [System.Diagnostics.EventLog]::CreateEventSource('SecLite', 'Application')
@@ -2548,7 +2644,18 @@ if ($Baseline) {
             $log = New-Object System.Diagnostics.EventLog
             $log.Source = 'SecLite'
             $log.WriteEntry("SecLite regression alert: $msg", [System.Diagnostics.EventLogEntryType]::Warning, 1001)
-        } catch { }
+        } catch {
+            $eventLogError = $_.Exception.Message
+            try { Add-Content -LiteralPath $alertLogPath -Value "  EventLog error: $eventLogError" -ErrorAction Stop } catch { }
+        }
+        # Toast notification (visible without console)
+        $toastError = $null
+        try {
+            Show-SecLiteToast -Title 'SecLite regression alert' -Body "Regressed: $msg"
+        } catch {
+            $toastError = $_.Exception.Message
+            try { Add-Content -LiteralPath $alertLogPath -Value "  Toast error: $toastError" -ErrorAction Stop } catch { }
+        }
     }
 }
 
@@ -2666,7 +2773,7 @@ if (-not $NoJson) {
 if ($Csv) {
     $csvPath = Join-Path $OutDir "$baseName.csv"
     $script:Findings | Select-Object Id, Category, Title, Severity, Status, Evidence, Why, Fix |
-        Export-Csv -NoTypeInformation -Path $csvPath -Encoding UTF8
+        Export-Csv -NoTypeInformation -LiteralPath $csvPath -Encoding UTF8
     $written += $csvPath
 }
 
@@ -2698,6 +2805,14 @@ if ($Live) {
         Start-LiveFeed -OutDir $OutDir
     }
 }
+
+# Scheduled-scan alerts: Event Log + toast (non-blocking, visible without console)
+$counts = @{ Pass = 0; Warn = 0; Fail = 0; Info = 0; Unknown = 0 }
+foreach ($f in $script:Findings) { $counts[$f.Status]++ }
+$alertMsg = "SecLite scan complete: score $score/100, pass $($counts.Pass), warn $($counts.Warn), fail $($counts.Fail), unknown $($counts.Unknown)"
+Write-SecLiteEventLog -Message $alertMsg -EventId 2001
+$toastBody = "Score $score/100 · $($counts.Fail) fail, $($counts.Warn) warn, $($counts.Unknown) unknown"
+Show-SecLiteToast -Title 'SecLite scan complete' -Body $toastBody
 
 if ($MinimumScore -ge 0 -and $score -lt $MinimumScore) {
     if (-not $Quiet) {
