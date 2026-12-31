@@ -285,8 +285,8 @@ When running with `-Quiet` (e.g., via a scheduled task), SecLite automatically c
 The following items are implemented but have not been exercised end-to-end on a real machine:
 
 - Scheduled-task runs that change protections (end-to-end with UAC elevation and `-MinimumScore`).
-- Every generated remediation fix applied and undone (`-Apply` / `-Undo`) across all control categories.
-- Windows 11 hosts and administrator (elevated) scans.
+- Every generated remediation fix applied (`-Apply`) across all control categories; there is no `-Undo` path in the current build.
+- Windows 11 hosts.
 - Code signing — requires `signtool.exe` from the Windows SDK, which is not installed on the build host; signing infrastructure is present but inactive.
 - Winget manifest — validated with warnings only; not submitted.
 

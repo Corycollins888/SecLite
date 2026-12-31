@@ -292,7 +292,7 @@ function Get-OSSupport {
     $build = 0
     [void][int]::TryParse([string]$OS.BuildNumber, [ref]$build)
 
-    if ($OS.ProductType -in @(2, 3)) {
+    if ($OS.ProductType -in @(2, 3) -or $OS.Caption -match '(?i)Server') {
         return @{
             State    = 'Info'
             Evidence = "$($OS.Caption) build $build (server SKU)"
@@ -305,45 +305,84 @@ function Get-OSSupport {
         return @{ State = 'Unknown'; Evidence = 'OS build number unreadable.'; Why = 'Cannot assess support status.'; Fix = '' }
     }
 
-    if ($build -ge 26200) {
-        return @{
-            State    = 'Pass'
-            Evidence = "$($OS.Caption) build $build (Windows 11 25H2 or later)"
-            Why      = 'This build is inside its support window.'
-            Fix      = ''
-        }
-    }
+    # Long-Term Servicing Channel releases use fixed lifecycles. LTSC-capable
+    # builds below are keyed in $ltscDates so LTSC/IoT editions get their own
+    # end-of-support dates instead of the ordinary GA dates.
+    $isLtsc = $Edition -match '(?i)LTSC' -or $OS.Caption -match '(?i)LTSC'
+    $isIot = $Edition -match '(?i)IoT' -or $OS.Caption -match '(?i)IoT'
 
-    # End of servicing dates for the releases still seen in the wild.
+    # End of servicing dates per build and edition. The Pro date applies to
+    # Home, Pro, Pro Education and Pro for Workstations; the Ent date applies
+    # to Enterprise, Education and Enterprise multi-session (non-LTSC).
     $table = @{
+        26300 = @{ Pro = '2028-10-10'; Ent = '2029-10-09'; Name = 'Windows 11 26H2' }
+        28000 = @{ Pro = '2028-03-14'; Ent = '2029-03-13'; Name = 'Windows 11 26H1' }
+        26200 = @{ Pro = '2027-10-12'; Ent = '2028-10-10'; Name = 'Windows 11 25H2' }
         26100 = @{ Pro = '2026-10-13'; Ent = '2027-10-12'; Name = 'Windows 11 24H2' }
         22631 = @{ Pro = '2025-11-11'; Ent = '2026-11-10'; Name = 'Windows 11 23H2' }
         22621 = @{ Pro = '2024-10-08'; Ent = '2025-10-14'; Name = 'Windows 11 22H2' }
         22000 = @{ Pro = '2023-10-10'; Ent = '2024-10-08'; Name = 'Windows 11 21H2' }
         19045 = @{ Pro = '2025-10-14'; Ent = '2025-10-14'; Name = 'Windows 10 22H2' }
-        19044 = @{ Pro = '2023-06-13'; Ent = '2023-06-13'; Name = 'Windows 10 21H2' }
+        19044 = @{ Pro = '2023-06-13'; Ent = '2024-06-11'; Name = 'Windows 10 21H2' }
         19043 = @{ Pro = '2022-12-13'; Ent = '2022-12-13'; Name = 'Windows 10 21H1' }
-        19042 = @{ Pro = '2022-05-10'; Ent = '2022-05-10'; Name = 'Windows 10 20H2' }
+        19042 = @{ Pro = '2022-05-10'; Ent = '2023-05-09'; Name = 'Windows 10 20H2' }
         19041 = @{ Pro = '2021-12-14'; Ent = '2021-12-14'; Name = 'Windows 10 2004' }
+        18363 = @{ Pro = '2021-05-11'; Ent = '2022-05-10'; Name = 'Windows 10 1909' }
+        17763 = @{ Pro = '2020-11-10'; Ent = '2021-05-11'; Name = 'Windows 10 1809' }
+        14393 = @{ Pro = '2018-04-10'; Ent = '2019-04-09'; Name = 'Windows 10 1607' }
+        10240 = @{ Pro = '2017-05-09'; Ent = '2017-05-09'; Name = 'Windows 10 1507' }
+        7601 = @{ Pro = '2020-01-14'; Ent = '2020-01-14'; Name = 'Windows 7 SP1' }
+    }
+
+    # LTSC/LTSB variants of the builds above, keyed by edition.
+    $ltscDates = @{
+        10240 = @{ Enterprise = '2025-10-14'; IoT = '2025-10-14'; Name = 'Windows 10 Enterprise LTSC 2015' }
+        14393 = @{ Enterprise = '2026-10-13'; IoT = '2026-10-13'; Name = 'Windows 10 Enterprise LTSC 2016' }
+        17763 = @{ Enterprise = '2029-01-09'; IoT = '2029-01-09'; Name = 'Windows 10 Enterprise LTSC 2019' }
+        19044 = @{ Enterprise = '2027-01-12'; IoT = '2032-01-13'; Name = 'Windows 10 Enterprise LTSC 2021' }
+        26100 = @{ Enterprise = '2029-10-09'; IoT = '2034-10-10'; Name = 'Windows 11 Enterprise LTSC 2024' }
     }
 
     if (-not $table.ContainsKey($build)) {
+        # Unlisted client builds older than the oldest entry (19041) are known
+        # to be long past end of support, so grade them Fail. Newer builds we
+        # have not recorded stay Unknown rather than guessing.
+        if ($build -lt 19041) {
+            return @{
+                State    = 'Fail'
+                Evidence = "$($OS.Caption) build $build - no longer supported"
+                Why      = 'This build has no fix path for new vulnerabilities.'
+                Fix      = '# Upgrade to a supported Windows release.'
+            }
+        }
         return @{
-            State    = 'Fail'
-            Evidence = "$($OS.Caption) build $build - no longer supported"
-            Why      = 'This build has no fix path for new vulnerabilities.'
-            Fix      = '# Upgrade to a supported Windows release.'
+            State    = 'Unknown'
+            Evidence = "$($OS.Caption) build $build - support status not recorded"
+            Why      = 'This build is not in SecLite support-date table, so it cannot be graded.'
+            Fix      = '# Check the Microsoft lifecycle page for this build.'
         }
     }
 
     $entry = $table[$build]
-    $isEnterprise = $Edition -match '(?i)Enterprise|Education|IoTEnterprise'
-    $eosText = if ($isEnterprise) { $entry.Ent } else { $entry.Pro }
+    $name = $entry.Name
+    if ($isLtsc -and $ltscDates.ContainsKey($build)) {
+        $ltsc = $ltscDates[$build]
+        $eosText = if ($isIot) { $ltsc.IoT } else { $ltsc.Enterprise }
+        $name = $ltsc.Name
+    }
+    else {
+        $isEnterprise = $Edition -match '(?i)Enterprise|Education|IoTEnterprise'
+        $eosText = if ($isEnterprise) { $entry.Ent } else { $entry.Pro }
+    }
     $eos = [datetime]::ParseExact($eosText, 'yyyy-MM-dd', $null)
     $editionText = if ($Edition) { $Edition } else { 'unknown edition' }
-    $evidence = "$($OS.Caption) build $build ($($entry.Name), $editionText) - end of support $eosText"
-    if ($build -lt 22000 -and $build -ge 19041) {
-        $evidence += ' (Windows 10: Extended Security Updates required after end of support)'
+    $evidence = "$($OS.Caption) build $build ($name, $editionText) - end of support $eosText"
+
+    # Consumer ESU is available only for Windows 10 22H2 (build 19045) on
+    # Home, Pro, Pro Education and Pro for Workstations editions.
+    $esuEligible = $build -eq 19045 -and $Edition -and $Edition -notmatch '(?i)Enterprise|Education|IoTEnterprise|LTSC'
+    if ($esuEligible) {
+        $evidence += ' (consumer Extended Security Updates available through 2027-10-12; enroll in Windows Update)'
     }
 
     if ((Get-Date) -gt $eos) {
