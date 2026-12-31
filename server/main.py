@@ -85,12 +85,7 @@ async def root() -> dict[str, Any]:
         "health": "/health",
         "endpoints": ["/scan", "/scans", "/scans/{scan_id}", "/telemetry/{scan_id}", "/report/{scan_id}", "/live", "/reports"],
     }
-    return {"status": "ok"}
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
-
+   
 
 @app.post("/scan", dependencies=[Depends(require_auth_and_rate_limit)])
 async def scan(out_dir: str | None = None) -> dict[str, Any]:
