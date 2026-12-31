@@ -41,7 +41,7 @@ _rate_buckets: dict[str, list[float]] = defaultdict(list)
 
 def _check_api_key(x_api_key: str | None = None) -> None:
     if not API_KEY:
-        return
+        raise HTTPException(status_code=401, detail="SECLITE_API_KEY is not set")
     if x_api_key != API_KEY:
         raise HTTPException(status_code=401, detail="invalid or missing API key (X-API-Key)")
 
@@ -65,6 +65,17 @@ def require_auth_and_rate_limit(
 ) -> None:
     _check_api_key(x_api_key)
     _check_rate_limit(request.client.host if request.client else "unknown")
+
+
+@app.middleware("http")
+async def require_api_key_on_reports(request: Request, call_next):
+    if request.url.path == "/reports" or request.url.path.startswith("/reports/"):
+        if not API_KEY:
+            return JSONResponse(status_code=401, content={"detail": "SECLITE_API_KEY is not set"})
+        x_api_key = request.headers.get("x-api-key")
+        if x_api_key != API_KEY:
+            return JSONResponse(status_code=401, content={"detail": "invalid or missing API key (X-API-Key)"})
+    return await call_next(request)
 
 
 # ---------------------------------------------------------------------------
@@ -95,12 +106,12 @@ async def scan(out_dir: str | None = None) -> dict[str, Any]:
     return {"scan_id": scan_id, "score": payload.get("score"), "coverage": payload.get("coverage"), "payload": payload}
 
 
-@app.get("/scans")
+@app.get("/scans", dependencies=[Depends(require_auth_and_rate_limit)])
 async def scans(limit: int = 50) -> list[dict[str, Any]]:
     return list_scans(limit=limit)
 
 
-@app.get("/scans/{scan_id}", response_model=None)
+@app.get("/scans/{scan_id}", response_model=None, dependencies=[Depends(require_auth_and_rate_limit)])
 async def scan_detail(scan_id: int) -> Any:
     row = get_scan(scan_id)
     if row is None:
@@ -108,13 +119,13 @@ async def scan_detail(scan_id: int) -> Any:
     return row
 
 
-@app.get("/telemetry/{scan_id}")
+@app.get("/telemetry/{scan_id}", dependencies=[Depends(require_auth_and_rate_limit)])
 async def telemetry(scan_id: str, limit: int = 100) -> list[dict[str, Any]]:
     """Return persisted live-feed samples for a scan, newest first."""
     return get_telemetry(scan_id, limit=limit)
 
 
-@app.get("/report/{scan_id}", response_class=FileResponse, response_model=None)
+@app.get("/report/{scan_id}", response_class=FileResponse, response_model=None, dependencies=[Depends(require_auth_and_rate_limit)])
 async def report(scan_id: int) -> str | JSONResponse:
     """Serve the rendered HTML report for a scan."""
     row = get_scan(scan_id)
@@ -152,6 +163,10 @@ def _read_live() -> dict[str, Any] | None:
 
 @app.websocket("/live")
 async def live(websocket: WebSocket) -> None:
+    x_api_key = websocket.query_params.get("api_key") or websocket.headers.get("x-api-key")
+    if not API_KEY or x_api_key != API_KEY:
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
     scan_id = websocket.query_params.get("scan_id")
     last_mtime: float | None = None

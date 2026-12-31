@@ -124,12 +124,12 @@ def test_scan_with_wrong_api_key(client):
         mainmod.API_KEY = ""
 
 
-def test_scan_no_auth_when_api_key_unset(client):
+def test_scan_refuses_when_api_key_unset(client):
     mainmod.API_KEY = ""
     try:
-        with patch("server.main.run_scan", return_value=fake_payload()):
-            resp = client.post("/scan")
-        assert resp.status_code == 200
+        resp = client.post("/scan")
+        assert resp.status_code == 401
+        assert "not set" in resp.json()["detail"].lower()
     finally:
         mainmod.API_KEY = ""
 
@@ -139,20 +139,21 @@ def test_scan_no_auth_when_api_key_unset(client):
 # ---------------------------------------------------------------------------
 
 def test_rate_limit_exceeded(client):
-    mainmod.API_KEY = ""
+    mainmod.API_KEY = "secret-key"
     mainmod.RATE_LIMIT_PER_MIN = 2
     try:
         mainmod._rate_buckets.clear()
         with patch("server.main.run_scan", side_effect=fake_payload):
-            r1 = client.post("/scan")
-            r2 = client.post("/scan")
-            r3 = client.post("/scan")
+            r1 = client.post("/scan", headers={"X-API-Key": "secret-key"})
+            r2 = client.post("/scan", headers={"X-API-Key": "secret-key"})
+            r3 = client.post("/scan", headers={"X-API-Key": "secret-key"})
         assert r1.status_code == 200
         assert r2.status_code == 200
         assert r3.status_code == 429
         assert "rate limit" in r3.json()["detail"].lower()
     finally:
         mainmod.RATE_LIMIT_PER_MIN = 5
+        mainmod.API_KEY = ""
 
 
 # ---------------------------------------------------------------------------
@@ -160,9 +161,13 @@ def test_rate_limit_exceeded(client):
 # ---------------------------------------------------------------------------
 
 def test_scans_list_empty(client):
-    resp = client.get("/scans")
-    assert resp.status_code == 200
-    assert resp.json() == []
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/scans", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 200
+        assert resp.json() == []
+    finally:
+        mainmod.API_KEY = ""
 
 
 def test_insert_and_get_scan(temp_db):
@@ -196,9 +201,13 @@ def test_list_scans(temp_db):
 # ---------------------------------------------------------------------------
 
 def test_telemetry_empty(client):
-    resp = client.get("/telemetry/nonexistent")
-    assert resp.status_code == 200
-    assert resp.json() == []
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/telemetry/nonexistent", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 200
+        assert resp.json() == []
+    finally:
+        mainmod.API_KEY = ""
 
 
 def test_insert_and_get_telemetry(temp_db):
@@ -215,9 +224,13 @@ def test_insert_and_get_telemetry(temp_db):
 # ---------------------------------------------------------------------------
 
 def test_report_not_found(client):
-    resp = client.get("/report/99999")
-    assert resp.status_code == 404
-    assert "not found" in resp.json()["error"].lower()
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/report/99999", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 404
+        assert "not found" in resp.json()["error"].lower()
+    finally:
+        mainmod.API_KEY = ""
 
 
 # ---------------------------------------------------------------------------
@@ -225,14 +238,18 @@ def test_report_not_found(client):
 # ---------------------------------------------------------------------------
 
 def test_scan_stores_in_history(client, temp_db):
-    with patch("server.main.run_scan", return_value=fake_payload()):
-        resp = client.post("/scan")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["score"] == 72
-    assert data["payload"]["scanId"].startswith("test-scan-")
+    mainmod.API_KEY = "secret-key"
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["score"] == 72
+        assert data["payload"]["scanId"].startswith("test-scan-")
 
-    rows = list_scans(limit=10)
-    assert len(rows) == 1
-    assert rows[0]["score"] == 72
-    assert rows[0]["hostname"] == "TESTHOST"
+        rows = list_scans(limit=10)
+        assert len(rows) == 1
+        assert rows[0]["score"] == 72
+        assert rows[0]["hostname"] == "TESTHOST"
+    finally:
+        mainmod.API_KEY = ""

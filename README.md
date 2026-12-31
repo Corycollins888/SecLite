@@ -286,6 +286,27 @@ The following items are implemented but have not been exercised end-to-end on a 
 - Code signing — requires `signtool.exe` from the Windows SDK, which is not installed on the build host; signing infrastructure is present but inactive.
 - Winget manifest — validated with warnings only; not submitted.
 
+## Server API
+
+`server/main.py` is a FastAPI wrapper around the PowerShell audit engine. It exposes:
+
+- `POST /scan` — trigger a scan and store it in history
+- `GET /scans` — list past scans
+- `GET /scans/{scan_id}` — scan detail
+- `GET /telemetry/{scan_id}` — live-feed samples for a scan
+- `GET /report/{scan_id}` — serve the rendered HTML report
+- `WebSocket /live` — live telemetry feed
+- `GET /health` — public health check, no auth required
+
+Every route and WebSocket that exposes scan data or triggers scans — including `/reports` static files — requires `SECLITE_API_KEY` to be set and an `X-API-Key` header (or `api_key` query param for the WebSocket) matching it. If `SECLITE_API_KEY` is not set, all protected requests return `401`. Set it in the environment before starting the server:
+
+```powershell
+$env:SECLITE_API_KEY = "your-key"
+python -m server.main
+```
+
+Rate limiting is `SECLITE_RATE_LIMIT` scans per minute per IP (default 5).
+
 ## Roadmap
 
 - `-Baseline` diff mode: compare two machines or two points in time
