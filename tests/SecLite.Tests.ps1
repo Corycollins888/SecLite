@@ -228,6 +228,185 @@ Describe 'SecLite - Compare-Baseline' {
 
         Remove-Item -Path $temp -Force
     }
+
+    It 'does not flag unknown as regression when privilege drops' {
+        $temp = [System.IO.Path]::GetTempFileName()
+        $baseline = [pscustomobject]@{
+            score = 60
+            findings = @(
+                [pscustomobject]@{ Id = 'HRD-005'; Status = 'Pass' }
+            )
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $temp
+
+        $current = @(
+            [pscustomobject]@{ Id = 'HRD-005'; Status = 'Unknown' }
+        )
+        $result = Compare-Baseline -BaselinePath $temp -CurrentFindings $current -CurrentScore 50
+
+        $result.Regressed.Count | Should Be 0
+        $result.NewUnknown.Count | Should Be 1
+        $result.NewUnknown[0].Id | Should Be 'HRD-005'
+
+        Remove-Item -Path $temp -Force
+    }
+
+    It 'detects real regression in same context' {
+        $temp = [System.IO.Path]::GetTempFileName()
+        $baseline = [pscustomobject]@{
+            score = 60
+            findings = @(
+                [pscustomobject]@{ Id = 'HRD-005'; Status = 'Pass' }
+            )
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $temp
+
+        $current = @(
+            [pscustomobject]@{ Id = 'HRD-005'; Status = 'Fail' }
+        )
+        $result = Compare-Baseline -BaselinePath $temp -CurrentFindings $current -CurrentScore 40
+
+        $result.Regressed.Count | Should Be 1
+        $result.Regressed[0].Id | Should Be 'HRD-005'
+
+        Remove-Item -Path $temp -Force
+    }
+
+    It 'returns null when no matching baseline exists' {
+        $result = Compare-Baseline -BaselinePath 'C:\nonexistent\baseline.json' -CurrentFindings @() -CurrentScore 50
+        $result | Should Be $null
+    }
+}
+
+Describe 'SecLite - Find-BaselineReport' {
+    BeforeAll {
+        . "$PSScriptRoot\..\SecLite.ps1"
+    }
+
+    It 'matches report with same hostname and context' {
+        $dir = [System.IO.Path]::GetTempPath()
+        $file1 = Join-Path $dir ("seclite-test-" + [System.IO.Path]::GetRandomFileName() + ".json")
+        $file2 = Join-Path $dir ("seclite-test-" + [System.IO.Path]::GetRandomFileName() + ".json")
+        $baseline = [pscustomobject]@{
+            score = 60
+            meta = @{
+                Hostname = 'DESKTOP-FSFVPMB'
+                Context  = 'standard user'
+            }
+            findings = @()
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $file1
+        $baseline | ConvertTo-Json | Set-Content -Path $file2
+
+        $result = Find-BaselineReport -OutDir $dir -CurrentHost 'DESKTOP-FSFVPMB' -CurrentContext 'standard user'
+        $result.FullName | Should Be $file2
+
+        Remove-Item -Path $file1, $file2 -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'does not match report with different hostname' {
+        $dir = [System.IO.Path]::GetTempPath()
+        $file = Join-Path $dir ("seclite-test-" + [System.IO.Path]::GetRandomFileName() + ".json")
+        $baseline = [pscustomobject]@{
+            score = 60
+            meta = @{
+                Hostname = 'OTHER-HOST'
+                Context  = 'standard user'
+            }
+            findings = @()
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $file
+
+        $result = Find-BaselineReport -OutDir $dir -CurrentHost 'DESKTOP-FSFVPMB' -CurrentContext 'standard user'
+        $result | Should Be $null
+
+        Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'does not match report with different context' {
+        $dir = [System.IO.Path]::GetTempPath()
+        $file = Join-Path $dir ("seclite-test-" + [System.IO.Path]::GetRandomFileName() + ".json")
+        $baseline = [pscustomobject]@{
+            score = 60
+            meta = @{
+                Hostname = 'DESKTOP-FSFVPMB'
+                Context  = 'elevated'
+            }
+            findings = @()
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $file
+
+        $result = Find-BaselineReport -OutDir $dir -CurrentHost 'DESKTOP-FSFVPMB' -CurrentContext 'standard user'
+        $result | Should Be $null
+
+        Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'does not match old report with no Context field' {
+        $dir = [System.IO.Path]::GetTempPath()
+        $file = Join-Path $dir ("seclite-test-" + [System.IO.Path]::GetRandomFileName() + ".json")
+        $baseline = [pscustomobject]@{
+            score = 60
+            meta = @{
+                Hostname = 'DESKTOP-FSFVPMB'
+            }
+            findings = @()
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $file
+
+        $result = Find-BaselineReport -OutDir $dir -CurrentHost 'DESKTOP-FSFVPMB' -CurrentContext 'standard user'
+        $result | Should Be $null
+
+        Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'does not match old report with no Hostname field' {
+        $dir = [System.IO.Path]::GetTempPath()
+        $file = Join-Path $dir ("seclite-test-" + [System.IO.Path]::GetRandomFileName() + ".json")
+        $baseline = [pscustomobject]@{
+            score = 60
+            meta = @{
+                Context = 'standard user'
+            }
+            findings = @()
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $file
+
+        $result = Find-BaselineReport -OutDir $dir -CurrentHost 'DESKTOP-FSFVPMB' -CurrentContext 'standard user'
+        $result | Should Be $null
+
+        Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'matches redacted hostname when current host is redacted' {
+        $dir = [System.IO.Path]::GetTempPath()
+        $file = Join-Path $dir ("seclite-test-" + [System.IO.Path]::GetRandomFileName() + ".json")
+        $baseline = [pscustomobject]@{
+            score = 60
+            meta = @{
+                Hostname = '[redacted]'
+                Context  = 'standard user'
+            }
+            findings = @()
+        }
+        $baseline | ConvertTo-Json | Set-Content -Path $file
+
+        $result = Find-BaselineReport -OutDir $dir -CurrentHost '[redacted]' -CurrentContext 'standard user'
+        $result.FullName | Should Be $file
+
+        Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'returns null when directory does not exist' {
+        $result = Find-BaselineReport -OutDir 'C:\nonexistent\dir' -CurrentHost 'DESKTOP-FSFVPMB' -CurrentContext 'standard user'
+        $result | Should Be $null
+    }
+
+    It 'returns null when directory is empty' {
+        $dir = [System.IO.Path]::GetTempPath()
+        $result = Find-BaselineReport -OutDir $dir -CurrentHost 'DESKTOP-FSFVPMB' -CurrentContext 'standard user'
+        $result | Should Be $null
+    }
 }
 
 Describe 'SecLite - Dot-source guard' {

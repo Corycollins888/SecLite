@@ -1389,9 +1389,13 @@ function Get-Context {
         Get-CimInstance -Namespace 'root\Microsoft\Windows\DeviceGuard' -ClassName Win32_DeviceGuard -ErrorAction Stop
     } catch { $null }
 
-    $c.Tpm = try {
-        Get-CimInstance -Namespace 'root\cimv2\security\microsofttpm' -ClassName Win32_Tpm -ErrorAction Stop
-    } catch { $null }
+    $c.Tpm = $null
+    $c.TpmQueryFailed = $false
+    try {
+        $c.Tpm = Get-CimInstance -Namespace 'root\cimv2\security\microsofttpm' -ClassName Win32_Tpm -ErrorAction Stop
+    } catch {
+        $c.TpmQueryFailed = $true
+    }
 
     $c.BitLocker = $null
     try {
@@ -2031,7 +2035,11 @@ function Invoke-Checks {
             'manage-bde -status'
     }
 
-    if ($c.Tpm) {
+    if ($c.TpmQueryFailed) {
+        Add-Finding 'HRD-005' 'System Hardening' 'TPM available' 'Low' 'Unknown' `
+            'TPM could not be queried (insufficient privileges).' `
+            'Run elevated to determine TPM availability.' ''
+    } elseif ($c.Tpm) {
         $tpmVer = Get-Val $c.Tpm 'SpecVersion' 'unknown'
         Add-Finding 'HRD-005' 'System Hardening' 'TPM available' 'Low' 'Pass' `
             "TPM present, spec $tpmVer." 'Hardware root of trust for encryption and Secure Boot.' ''
@@ -2277,6 +2285,31 @@ function Compare-Baseline {
     }
 
     return $diff
+}
+
+# ---------------------------------------------------------------------------
+# Find the most recent prior report matching host + privilege level
+# ---------------------------------------------------------------------------
+function Find-BaselineReport {
+    param(
+        [string]$OutDir,
+        [string]$CurrentHost,
+        [string]$CurrentContext
+    )
+
+    if (-not (Test-Path -LiteralPath $OutDir)) { return $null }
+
+    $match = $null
+    Get-ChildItem -LiteralPath $OutDir -Filter 'seclite-*.json' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | ForEach-Object {
+            if ($match) { return }
+            $meta = $null
+            try { $meta = (Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json -ErrorAction Stop).meta } catch { }
+            if ($meta -and $meta.Hostname -eq $CurrentHost -and $meta.Context -like "*$CurrentContext*") {
+                $match = $_
+            }
+        }
+    return $match
 }
 
 # ---------------------------------------------------------------------------
@@ -2611,11 +2644,12 @@ if (-not $OutDir) {
         $OutDir = Join-Path $documents 'SecLite Reports'
     } else { $OutDir = Join-Path $PSScriptRoot 'reports' }
 }
-# Auto-baseline for scheduled/quiet runs: compare against most recent prior report
+# Auto-baseline for scheduled/quiet runs: compare against most recent prior report with same host and privilege level
 if (-not $Baseline -and $Quiet) {
     if (Test-Path -LiteralPath $OutDir) {
-        $priorReport = Get-ChildItem -LiteralPath $OutDir -Filter 'seclite-*.json' -ErrorAction SilentlyContinue |
-            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        $currentHost = if ($Redact) { '[redacted]' } else { $env:COMPUTERNAME }
+        $currentContext = if ($script:IsAdmin) { 'elevated' } else { 'standard user' }
+        $priorReport = Find-BaselineReport -OutDir $OutDir -CurrentHost $currentHost -CurrentContext $currentContext
         if ($priorReport) { $Baseline = $priorReport.FullName }
     }
 }
