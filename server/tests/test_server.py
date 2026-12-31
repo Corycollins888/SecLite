@@ -134,6 +134,61 @@ def test_scan_refuses_when_api_key_unset(client):
         mainmod.API_KEY = ""
 
 
+def test_scans_missing_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/scans")
+        assert resp.status_code == 401
+        assert "API key" in resp.json()["detail"]
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scans_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/scans", headers={"X-API-Key": "wrong-key"})
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_telemetry_missing_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/telemetry/nonexistent")
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_telemetry_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/telemetry/nonexistent", headers={"X-API-Key": "wrong-key"})
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_report_missing_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/report/99999")
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_report_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/report/99999", headers={"X-API-Key": "wrong-key"})
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
 # ---------------------------------------------------------------------------
 # Rate limiting
 # ---------------------------------------------------------------------------

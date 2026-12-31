@@ -298,12 +298,22 @@ The following items are implemented but have not been exercised end-to-end on a 
 - `WebSocket /live` — live telemetry feed
 - `GET /health` — public health check, no auth required
 
-Every route and WebSocket that exposes scan data or triggers scans — including `/reports` static files — requires `SECLITE_API_KEY` to be set and an `X-API-Key` header (or `api_key` query param for the WebSocket) matching it. If `SECLITE_API_KEY` is not set, all protected requests return `401`. Set it in the environment before starting the server:
+### Authentication
+
+Every route and WebSocket that exposes scan data or triggers scans — including `/reports` static files — requires `SECLITE_API_KEY` to be set and an `X-API-Key` header (or `api_key` query param for the WebSocket) matching it. If `SECLITE_API_KEY` is unset or blank, all protected requests return `401`. Keys are compared with `secrets.compare_digest` and are never logged.
+
+Set the key before starting the server:
 
 ```powershell
 $env:SECLITE_API_KEY = "your-key"
 python -m server.main
 ```
+
+The server listens on `127.0.0.1:8000` by default. Override with `SECLITE_HOST` and `SECLITE_PORT`. Do not expose the server to the public internet without a reverse proxy and TLS.
+
+### Client limitation — WebSocket and report links
+
+Browsers cannot set custom HTTP headers (such as `X-API-Key`) during a WebSocket handshake, and a direct link to a file under `/reports/` cannot carry an auth header. The WebSocket endpoint therefore also accepts the key via the `api_key` query parameter (for example `ws://127.0.0.1:8000/live?api_key=your-key`). This works but means the key can appear in server access logs and browser history. For browser-based clients, prefer a reverse proxy that injects the header, or sit the server behind authentication on `localhost` only.
 
 Rate limiting is `SECLITE_RATE_LIMIT` scans per minute per IP (default 5).
 

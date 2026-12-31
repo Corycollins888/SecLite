@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -42,7 +43,7 @@ _rate_buckets: dict[str, list[float]] = defaultdict(list)
 def _check_api_key(x_api_key: str | None = None) -> None:
     if not API_KEY:
         raise HTTPException(status_code=401, detail="SECLITE_API_KEY is not set")
-    if x_api_key != API_KEY:
+    if x_api_key is None or not secrets.compare_digest(x_api_key, API_KEY):
         raise HTTPException(status_code=401, detail="invalid or missing API key (X-API-Key)")
 
 
@@ -73,7 +74,7 @@ async def require_api_key_on_reports(request: Request, call_next):
         if not API_KEY:
             return JSONResponse(status_code=401, content={"detail": "SECLITE_API_KEY is not set"})
         x_api_key = request.headers.get("x-api-key")
-        if x_api_key != API_KEY:
+        if x_api_key is None or not secrets.compare_digest(x_api_key, API_KEY):
             return JSONResponse(status_code=401, content={"detail": "invalid or missing API key (X-API-Key)"})
     return await call_next(request)
 
@@ -101,6 +102,16 @@ async def root() -> dict[str, Any]:
 @app.post("/scan", dependencies=[Depends(require_auth_and_rate_limit)])
 async def scan(out_dir: str | None = None) -> dict[str, Any]:
     """Trigger a SecLite scan and store the result in history."""
+    if out_dir is not None:
+        target = Path(out_dir).resolve()
+        allowed = REPORTS_DIR.resolve()
+        try:
+            target.relative_to(allowed)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail="out_dir must be inside the reports folder",
+            )
     payload = run_scan(out_dir=out_dir)
     scan_id = insert_scan(payload)
     return {"scan_id": scan_id, "score": payload.get("score"), "coverage": payload.get("coverage"), "payload": payload}
@@ -164,7 +175,7 @@ def _read_live() -> dict[str, Any] | None:
 @app.websocket("/live")
 async def live(websocket: WebSocket) -> None:
     x_api_key = websocket.query_params.get("api_key") or websocket.headers.get("x-api-key")
-    if not API_KEY or x_api_key != API_KEY:
+    if not API_KEY or x_api_key is None or not secrets.compare_digest(x_api_key, API_KEY):
         await websocket.close(code=1008)
         return
     await websocket.accept()
@@ -192,3 +203,12 @@ async def live(websocket: WebSocket) -> None:
 @app.on_event("shutdown")
 async def _shutdown() -> None:
     pass
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    host = os.environ.get("SECLITE_HOST", "127.0.0.1")
+    port = int(os.environ.get("SECLITE_PORT", "8000"))
+    print(f"SecLite server listening on http://{host}:{port}")
+    uvicorn.run(app, host=host, port=port)
