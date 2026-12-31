@@ -134,6 +134,163 @@ def test_scan_refuses_when_api_key_unset(client):
         mainmod.API_KEY = ""
 
 
+def test_scan_refuses_when_api_key_unset_even_with_key_sent(client):
+    mainmod.API_KEY = ""
+    try:
+        resp = client.post("/scan", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 401
+        assert "not set" in resp.json()["detail"].lower()
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_missing_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.post("/scan")
+        assert resp.status_code == 401
+        assert "API key" in resp.json()["detail"]
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.post("/scan", headers={"X-API-Key": "wrong-key"})
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_out_dir_outside_reports_rejected(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan?out_dir=C:/tmp/escape", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 400
+        assert "reports folder" in resp.json()["detail"]
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_out_dir_parent_traversal_rejected(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan?out_dir=../reports_evil", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 400
+        assert "reports folder" in resp.json()["detail"]
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_out_dir_sibling_folder_rejected(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan?out_dir=reports_evil", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 400
+        assert "reports folder" in resp.json()["detail"]
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scans_refuses_when_api_key_unset_even_with_key_sent(client):
+    mainmod.API_KEY = ""
+    try:
+        resp = client.get("/scans", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 401
+        assert "not set" in resp.json()["detail"].lower()
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_telemetry_refuses_when_api_key_unset_even_with_key_sent(client):
+    mainmod.API_KEY = ""
+    try:
+        resp = client.get("/telemetry/nonexistent", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 401
+        assert "not set" in resp.json()["detail"].lower()
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_report_refuses_when_api_key_unset_even_with_key_sent(client):
+    mainmod.API_KEY = ""
+    try:
+        resp = client.get("/report/99999", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 401
+        assert "not set" in resp.json()["detail"].lower()
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_reports_static_refuses_when_api_key_unset_even_with_key_sent(client):
+    mainmod.API_KEY = ""
+    try:
+        for path in ("/reports", "/reports/foo.html"):
+            resp = client.get(path, headers={"X-API-Key": "secret-key"})
+            assert resp.status_code == 401, f"path {path} should be 401, got {resp.status_code}"
+            assert "not set" in resp.json()["detail"].lower()
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_live_refuses_when_api_key_unset_even_with_key_sent(client):
+    mainmod.API_KEY = ""
+    try:
+        from starlette.websockets import WebSocketDisconnect
+        with pytest.raises(WebSocketDisconnect):
+            with client.websocket_connect("/live", headers={"X-API-Key": "secret-key"}):
+                pass
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_fetch_real_file_from_reports_with_valid_key(client, tmp_path):
+    mainmod.API_KEY = "secret-key"
+    try:
+        target = mainmod.REPORTS_DIR / "seclite-test-fetch.txt"
+        target.write_text("hello-from-reports", encoding="utf-8")
+        try:
+            resp = client.get("/reports/seclite-test-fetch.txt", headers={"X-API-Key": "secret-key"})
+            assert resp.status_code == 200
+            assert resp.text == "hello-from-reports"
+        finally:
+            target.unlink(missing_ok=True)
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_fetch_real_file_from_reports_with_wrong_key(client, tmp_path):
+    mainmod.API_KEY = "secret-key"
+    try:
+        target = mainmod.REPORTS_DIR / "seclite-test-fetch-wrong.txt"
+        target.write_text("should-not-be-seen", encoding="utf-8")
+        try:
+            resp = client.get("/reports/seclite-test-fetch-wrong.txt", headers={"X-API-Key": "wrong-key"})
+            assert resp.status_code == 401
+        finally:
+            target.unlink(missing_ok=True)
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_fetch_real_file_from_reports_without_key(client, tmp_path):
+    mainmod.API_KEY = "secret-key"
+    try:
+        target = mainmod.REPORTS_DIR / "seclite-test-fetch-none.txt"
+        target.write_text("should-not-be-seen", encoding="utf-8")
+        try:
+            resp = client.get("/reports/seclite-test-fetch-none.txt")
+            assert resp.status_code == 401
+        finally:
+            target.unlink(missing_ok=True)
+    finally:
+        mainmod.API_KEY = ""
+
+
 def test_scans_missing_api_key(client):
     mainmod.API_KEY = "secret-key"
     try:
@@ -149,6 +306,64 @@ def test_scans_wrong_api_key(client):
     try:
         resp = client.get("/scans", headers={"X-API-Key": "wrong-key"})
         assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scans_valid_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/scans", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 200
+        assert resp.json() == []
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_report_missing_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/report/99999")
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_report_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/report/99999", headers={"X-API-Key": "wrong-key"})
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_report_valid_api_key_not_found(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        resp = client.get("/report/99999", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 404
+        assert "not found" in resp.json()["error"].lower()
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_reports_static_missing_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        for path in ("/reports", "/reports/foo.html", "/reports/sub/bar.json", "/reports/..%2Fetc/passwd"):
+            resp = client.get(path)
+            assert resp.status_code == 401, f"path {path} should be 401, got {resp.status_code}"
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_reports_static_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        for path in ("/reports", "/reports/foo.html", "/reports/sub/bar.json"):
+            resp = client.get(path, headers={"X-API-Key": "wrong-key"})
+            assert resp.status_code == 401, f"path {path} should be 401, got {resp.status_code}"
     finally:
         mainmod.API_KEY = ""
 
@@ -171,20 +386,43 @@ def test_telemetry_wrong_api_key(client):
         mainmod.API_KEY = ""
 
 
-def test_report_missing_api_key(client):
+def test_telemetry_valid_api_key(client):
     mainmod.API_KEY = "secret-key"
     try:
-        resp = client.get("/report/99999")
-        assert resp.status_code == 401
+        resp = client.get("/telemetry/nonexistent", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 200
+        assert resp.json() == []
     finally:
         mainmod.API_KEY = ""
 
 
-def test_report_wrong_api_key(client):
+def test_live_missing_api_key(client):
     mainmod.API_KEY = "secret-key"
     try:
-        resp = client.get("/report/99999", headers={"X-API-Key": "wrong-key"})
-        assert resp.status_code == 401
+        from starlette.websockets import WebSocketDisconnect
+        with pytest.raises(WebSocketDisconnect):
+            with client.websocket_connect("/live"):
+                pass
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_live_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        from starlette.websockets import WebSocketDisconnect
+        with pytest.raises(WebSocketDisconnect):
+            with client.websocket_connect("/live", headers={"X-API-Key": "wrong-key"}):
+                pass
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_live_valid_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        with client.websocket_connect("/live", headers={"X-API-Key": "secret-key"}):
+            pass
     finally:
         mainmod.API_KEY = ""
 

@@ -174,7 +174,7 @@ def _read_live() -> dict[str, Any] | None:
 
 @app.websocket("/live")
 async def live(websocket: WebSocket) -> None:
-    x_api_key = websocket.query_params.get("api_key") or websocket.headers.get("x-api-key")
+    x_api_key = websocket.headers.get("x-api-key")
     if not API_KEY or x_api_key is None or not secrets.compare_digest(x_api_key, API_KEY):
         await websocket.close(code=1008)
         return

@@ -300,7 +300,7 @@ The following items are implemented but have not been exercised end-to-end on a 
 
 ### Authentication
 
-Every route and WebSocket that exposes scan data or triggers scans — including `/reports` static files — requires `SECLITE_API_KEY` to be set and an `X-API-Key` header (or `api_key` query param for the WebSocket) matching it. If `SECLITE_API_KEY` is unset or blank, all protected requests return `401`. Keys are compared with `secrets.compare_digest` and are never logged.
+Every route and WebSocket that exposes scan data or triggers scans — including `/reports` static files — requires `SECLITE_API_KEY` to be set and an `X-API-Key` header matching it. If `SECLITE_API_KEY` is unset or blank, all protected requests return `401`, even when a key is sent in the header. Keys are compared with `secrets.compare_digest` and are never logged.
 
 Set the key before starting the server:
 
@@ -313,7 +313,7 @@ The server listens on `127.0.0.1:8000` by default. Override with `SECLITE_HOST` 
 
 ### Client limitation — WebSocket and report links
 
-Browsers cannot set custom HTTP headers (such as `X-API-Key`) during a WebSocket handshake, and a direct link to a file under `/reports/` cannot carry an auth header. The WebSocket endpoint therefore also accepts the key via the `api_key` query parameter (for example `ws://127.0.0.1:8000/live?api_key=your-key`). This works but means the key can appear in server access logs and browser history. For browser-based clients, prefer a reverse proxy that injects the header, or sit the server behind authentication on `localhost` only.
+Browsers cannot set custom HTTP headers (such as `X-API-Key`) during a WebSocket handshake, and a direct link to a file under `/reports/` cannot carry an auth header. The `/live` WebSocket endpoint therefore accepts **only** the `X-API-Key` header and cannot be reached directly from a browser. For browser-based clients, use a reverse proxy that injects the header, or sit the server behind authentication on `localhost` only. A reverse proxy that injects `X-API-Key` must authenticate users itself; SecLite trusts whatever header arrives. There is no browser client in this project that calls `/live`, `/reports`, or `/report`.
 
 Rate limiting is `SECLITE_RATE_LIMIT` scans per minute per IP (default 5).
 
