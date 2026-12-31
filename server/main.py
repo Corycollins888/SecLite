@@ -71,6 +71,11 @@ def require_auth_and_rate_limit(
 # REST
 # ---------------------------------------------------------------------------
 
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 @app.get("/")
 async def root() -> dict[str, Any]:
     return {
@@ -80,6 +85,10 @@ async def root() -> dict[str, Any]:
         "health": "/health",
         "endpoints": ["/scan", "/scans", "/scans/{scan_id}", "/telemetry/{scan_id}", "/report/{scan_id}", "/live", "/reports"],
     }
+    return {"status": "ok"}
+
+@app.get("/health")
+def health():
     return {"status": "ok"}
 
 
