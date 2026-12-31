@@ -716,19 +716,28 @@ footer .credit{margin-top:11px;color:var(--muted)}
 :root[data-theme="dark"] .badge.t-Unknown{background:rgba(154,141,121,.18);color:#c9bfae}
 @media (max-width:1040px){
   .shell{padding:0}
-  .app{grid-template-columns:1fr;border-radius:0;border-left:0;border-right:0;min-height:100vh}
+  .app{grid-template-columns:1fr;border-radius:0;border-left:0;border-right:0;min-height:100vh;min-width:0}
   .rail{position:static;height:auto;flex-direction:row;align-items:center;gap:16px;padding:10px 18px;
-    border-right:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible;
-    background:linear-gradient(180deg,#efe4cf,#ebdfc7)}
+    border-right:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible;min-width:0;max-width:100%;
+    flex-wrap:wrap;background:linear-gradient(180deg,#efe4cf,#ebdfc7)}
   .railbrand{padding:0;border:0;gap:10px;flex:0 0 auto}
   .mark{width:38px;height:38px;border-radius:9px}
   .mark img{width:34px;height:34px}
   .railname span{display:none}
-  .railnav{flex-direction:row;padding:0;gap:4px;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+  /* Let the nav shrink and scroll internally so narrow screens never overflow the page. */
+  .railnav{flex-direction:row;padding:0;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   .railnav::-webkit-scrollbar{display:none}
   .railnav a{padding:7px 10px;white-space:nowrap;border-radius:6px;flex:0 0 auto}
   .railnav a.on::before{display:none}
-  .railcard,.railfoot{display:none}
+  /* Keep the security score visible in the top bar on narrow screens. */
+  .railcard{margin:0 0 0 auto;padding:6px 12px;flex:0 0 auto;min-width:0}
+  .railcard .raillabel{display:none}
+  .railcard .railscore{font-size:22px}
+  .railcard .railbar,.railcard .railstats{display:none}
+  .railfoot{display:none}
+  /* Tap-friendly controls on the compact/tablet layout. */
+  .ledgercell{width:38px;height:36px;min-width:38px;min-height:36px;font-size:10px}
+  .totop{width:44px;height:44px}
   .readstamp{display:none}
   .chain{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chainstage:nth-child(2)::after{display:none}
@@ -737,6 +746,10 @@ footer .credit{margin-top:11px;color:var(--muted)}
   .toolbar{margin:10px -20px 16px;padding:9px 20px}
 }
 @media (max-width:780px){
+  /* Keep the last content clear of the fixed back-to-top button and give it a
+     larger, easy-to-tap target. */
+  .shell{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  .totop{width:44px;height:44px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:18px}
   .titlebar{flex-direction:column;align-items:stretch;gap:14px}
   .titleactions{width:100%;align-items:center;justify-content:space-between}
   .titlemeta{gap:18px}
@@ -756,13 +769,16 @@ footer .credit{margin-top:11px;color:var(--muted)}
   .ledgerrow{grid-template-columns:1fr auto;gap:8px 12px}
   .ledgercells{grid-column:1/-1;grid-row:2}
   .ledgerstat{grid-column:2;grid-row:1}
+  /* Larger tap targets for ledger marks and chain links on narrow screens. */
+  .ledgercell{width:40px;height:38px;min-width:40px;min-height:38px;font-size:11px}
+  .chainlink{padding:6px 8px;font-size:10px}
   .chain{grid-template-columns:1fr}
   .chainstage::after{display:none}
   .chainstage p{min-height:0}
   .search{flex-basis:100%}
   .filters{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .filters::-webkit-scrollbar{display:none}
-  button.f{flex:0 0 auto}
+  button.f{flex:0 0 auto;min-height:36px}
   .shown{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){
