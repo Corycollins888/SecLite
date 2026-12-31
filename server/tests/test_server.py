@@ -1,0 +1,238 @@
+"""FastAPI TestClient tests for SecLite server."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+import os
+import tempfile
+from unittest.mock import patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+import server.main as mainmod
+import server.db as dbmod
+from server.main import app
+from server.db import insert_scan, get_scan, list_scans, get_telemetry, insert_live_sample
+
+
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def temp_db(tmp_path):
+    """Point DB_PATH at a temp file and reset module-level rate buckets."""
+    orig_db = dbmod.DB_PATH
+    tmp_db = tmp_path / "seclite.db"
+    dbmod.DB_PATH = tmp_db
+    dbmod.init_db()
+    mainmod._rate_buckets.clear()
+    yield str(tmp_db)
+    dbmod.DB_PATH = orig_db
+    mainmod._rate_buckets.clear()
+
+
+@pytest.fixture
+def client(temp_db):
+    return TestClient(app)
+
+
+# ---------------------------------------------------------------------------
+# Fake scan payload factory (unique scanId per call)
+# ---------------------------------------------------------------------------
+
+_scan_counter = [0]
+
+
+def fake_payload(score=72, scan_id="test-scan", **kwargs):
+    _scan_counter[0] += 1
+    sid = f"{scan_id}-{_scan_counter[0]}"
+    return {
+        "tool": "SecLite",
+        "schemaVersion": 2,
+        "scanId": sid,
+        "score": score,
+        "coverage": 95,
+        "meta": {
+            "scanId": sid,
+            "Hostname": "TESTHOST",
+            "OSCaption": "Microsoft Windows 10 Pro",
+            "Build": "19045",
+            "ScanTime": "2026-01-01 00:00:00",
+            "Duration": 10.5,
+            "Context": "standard user",
+            "Version": "1.2.2",
+            "Accepted": [],
+        },
+        "findings": [
+            {"Id": "OS-001", "Category": "OS & Patching", "Title": "OS still supported", "Severity": "Critical", "Status": "Fail", "Evidence": "", "Why": "", "Fix": ""},
+        ],
+        "_artefacts": {"json": "C:/tmp/seclite-test.json", "html": "C:/tmp/seclite-test.html"},
+    }
+
+
+# ---------------------------------------------------------------------------
+# Health
+# ---------------------------------------------------------------------------
+
+def test_health(client):
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok"}
+
+
+# ---------------------------------------------------------------------------
+# Auth
+# ---------------------------------------------------------------------------
+
+def test_scan_requires_api_key_when_set(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan")
+        assert resp.status_code == 401
+        assert "API key" in resp.json()["detail"]
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_with_valid_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["score"] == 72
+        assert data["payload"]["scanId"].startswith("test-scan-")
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_with_wrong_api_key(client):
+    mainmod.API_KEY = "secret-key"
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan", headers={"X-API-Key": "wrong-key"})
+        assert resp.status_code == 401
+    finally:
+        mainmod.API_KEY = ""
+
+
+def test_scan_no_auth_when_api_key_unset(client):
+    mainmod.API_KEY = ""
+    try:
+        with patch("server.main.run_scan", return_value=fake_payload()):
+            resp = client.post("/scan")
+        assert resp.status_code == 200
+    finally:
+        mainmod.API_KEY = ""
+
+
+# ---------------------------------------------------------------------------
+# Rate limiting
+# ---------------------------------------------------------------------------
+
+def test_rate_limit_exceeded(client):
+    mainmod.API_KEY = ""
+    mainmod.RATE_LIMIT_PER_MIN = 2
+    try:
+        mainmod._rate_buckets.clear()
+        with patch("server.main.run_scan", side_effect=fake_payload):
+            r1 = client.post("/scan")
+            r2 = client.post("/scan")
+            r3 = client.post("/scan")
+        assert r1.status_code == 200
+        assert r2.status_code == 200
+        assert r3.status_code == 429
+        assert "rate limit" in r3.json()["detail"].lower()
+    finally:
+        mainmod.RATE_LIMIT_PER_MIN = 5
+
+
+# ---------------------------------------------------------------------------
+# Scans list & detail
+# ---------------------------------------------------------------------------
+
+def test_scans_list_empty(client):
+    resp = client.get("/scans")
+    assert resp.status_code == 200
+    assert resp.json() == []
+
+
+def test_insert_and_get_scan(temp_db):
+    scan_id = insert_scan(fake_payload())
+    assert isinstance(scan_id, int) and scan_id > 0
+
+    row = get_scan(scan_id)
+    assert row is not None
+    assert row["hostname"] == "TESTHOST"
+    assert row["score"] == 72
+    assert row["coverage"] == 95
+    assert row["scan_id"].startswith("test-scan-")
+
+
+def test_get_scan_not_found(client):
+    row = get_scan(99999)
+    assert row is None
+
+
+def test_list_scans(temp_db):
+    insert_scan(fake_payload(scan_id="baseline-1"))
+    insert_scan(fake_payload(scan_id="baseline-2", score=88))
+    rows = list_scans(limit=50)
+    assert len(rows) == 2
+    assert rows[0]["scan_id"].startswith("baseline-2")
+    assert rows[1]["scan_id"].startswith("baseline-1")
+
+
+# ---------------------------------------------------------------------------
+# Telemetry
+# ---------------------------------------------------------------------------
+
+def test_telemetry_empty(client):
+    resp = client.get("/telemetry/nonexistent")
+    assert resp.status_code == 200
+    assert resp.json() == []
+
+
+def test_insert_and_get_telemetry(temp_db):
+    insert_live_sample("scan-abc", {"ts": 1000, "mem": {"usedPct": 40}, "cpu": {"pct": 10}, "net": {"status": {}, "upRate": "1MB/s", "downRate": "2MB/s", "connections": 5}, "volumes": [{"usedPct": 60}], "uptime": "5d"})
+    rows = get_telemetry("scan-abc", limit=10)
+    assert len(rows) == 1
+    assert rows[0]["mem_used_pct"] == 40
+    assert rows[0]["cpu_pct"] == 10
+    assert rows[0]["disk_used_pct"] == 60
+
+
+# ---------------------------------------------------------------------------
+# Report 404
+# ---------------------------------------------------------------------------
+
+def test_report_not_found(client):
+    resp = client.get("/report/99999")
+    assert resp.status_code == 404
+    assert "not found" in resp.json()["error"].lower()
+
+
+# ---------------------------------------------------------------------------
+# Scan endpoint stores history
+# ---------------------------------------------------------------------------
+
+def test_scan_stores_in_history(client, temp_db):
+    with patch("server.main.run_scan", return_value=fake_payload()):
+        resp = client.post("/scan")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["score"] == 72
+    assert data["payload"]["scanId"].startswith("test-scan-")
+
+    rows = list_scans(limit=10)
+    assert len(rows) == 1
+    assert rows[0]["score"] == 72
+    assert rows[0]["hostname"] == "TESTHOST"

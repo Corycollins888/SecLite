@@ -1,0 +1,29 @@
+PackageIdentifier: CoryTech.SecLite
+PackageName: SecLite
+PackageVersion: 1.2.2
+PackageLocale: en-US
+Publisher: CoryTech
+PackageUrl: https://corytech.example.com/seclite
+License: Proprietary
+LicenseUrl: https://corytech.example.com/seclite/license
+ShortDescription: Free Windows security baseline auditor
+Description: |
+  SecLite is a lightweight, read-only Windows security baseline auditor that scores
+  a workstation 0-100 across 40 controls in six categories (OS & Patching, Accounts &
+  Logon, Malware Protection, Network Exposure, System Hardening, Capacity). It writes
+  a self-contained HTML case-file report and an optional live dashboard feed. No
+  network calls, no telemetry, no account required. Free for personal and internal
+  business use on Windows 10 and 11.
+Copyright: Copyright (c) 2026 CoryTech
+Installers:
+  - Architecture: neutral
+    InstallerType: exe
+    InstallerUrl: https://downloads.corytech.example.com/seclite/SecLite-Setup-1.2.2.exe
+    InstallerSha256: 7F5C585A490FBCA61F3CA55F5F474E745CB4508FDCC93ED8B1E6492F24F95A21
+    Scope: machine
+    InstallerSwitches:
+      Silent: ''
+      SilentWithProgress: ''
+PackageFamilyName: ''
+ManifestType: singleton
+ManifestVersion: 1.0.0

@@ -1,0 +1,76 @@
+{
+    "product":  "SecLite",
+    "version":  "1.2.2",
+    "builtUtc":  "2026-11-16T15:34:51Z",
+    "architectures":  [
+                          "x64",
+                          "x86",
+                          "ARM64",
+                          "ARM32"
+                      ],
+    "defaultArchitecture":  "x64",
+    "setup":  "downloads/SecLite-Setup-1.2.2.exe",
+    "setupSha":  "7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21",
+    "portable":  "downloads/SecLite-1.2.2-x64-portable.zip",
+    "portableSha":  "bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380",
+    "downloads":  {
+                      "x64":  {
+                                  "label":  "Intel or AMD 64-bit",
+                                  "note":  "The standard build for most desktops and laptops.",
+                                  "support":  "supported",
+                                  "installerSupported":  true,
+                                  "installer":  "downloads/SecLite-Setup-1.2.2.exe",
+                                  "installerName":  "SecLite-Setup-1.2.2.exe",
+                                  "installerSize":  "571 KB",
+                                  "installerSha":  "7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21",
+                                  "portable":  "downloads/SecLite-1.2.2-x64-portable.zip",
+                                  "portableName":  "SecLite-1.2.2-x64-portable.zip",
+                                  "portableSize":  "270 KB",
+                                  "portableSha":  "bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380"
+                              },
+                      "x86":  {
+                                  "label":  "32-bit Windows",
+                                  "note":  "For older PCs running 32-bit Windows 10.",
+                                  "support":  "supported",
+                                  "installerSupported":  true,
+                                  "installer":  "downloads/SecLite-Setup-1.2.2.exe",
+                                  "installerName":  "SecLite-Setup-1.2.2.exe",
+                                  "installerSize":  "571 KB",
+                                  "installerSha":  "7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21",
+                                  "portable":  "downloads/SecLite-1.2.2-x86-portable.zip",
+                                  "portableName":  "SecLite-1.2.2-x86-portable.zip",
+                                  "portableSize":  "270 KB",
+                                  "portableSha":  "e05bbbe684a4c60fe6528a65645009f37ef6423d70a4496693e6d65a2e4cd27b"
+                              },
+                      "ARM64":  {
+                                    "label":  "Windows on ARM64",
+                                    "note":  "Snapdragon X, Surface Pro X, and other ARM64 PCs.",
+                                    "support":  "supported",
+                                    "installerSupported":  true,
+                                    "installer":  "downloads/SecLite-Setup-1.2.2.exe",
+                                    "installerName":  "SecLite-Setup-1.2.2.exe",
+                                    "installerSize":  "571 KB",
+                                    "installerSha":  "7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21",
+                                    "portable":  "downloads/SecLite-1.2.2-ARM64-portable.zip",
+                                    "portableName":  "SecLite-1.2.2-ARM64-portable.zip",
+                                    "portableSize":  "270 KB",
+                                    "portableSha":  "e9e45bd64ad7db14a18c7844ab5be7dd37d3c3e7f98128ac2cfee4676e8ac71c"
+                                },
+                      "ARM32":  {
+                                    "label":  "Windows RT / 32-bit ARM",
+                                    "note":  "Portable only. Best effort on Windows RT and legacy 32-bit ARM Windows.",
+                                    "support":  "best-effort",
+                                    "installerSupported":  false,
+                                    "installer":  null,
+                                    "installerName":  null,
+                                    "installerSize":  null,
+                                    "installerSha":  null,
+                                    "portable":  "downloads/SecLite-1.2.2-ARM32-portable.zip",
+                                    "portableName":  "SecLite-1.2.2-ARM32-portable.zip",
+                                    "portableSize":  "270 KB",
+                                    "portableSha":  "7222f79e2452d42d763d001c167c44e1b859e81ec42a4d68d74ed678ba1404e9"
+                                }
+                  },
+    "free":  true,
+    "telemetry":  false
+}

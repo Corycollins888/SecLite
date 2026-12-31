@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SecLite 1.2.2 — Product, Website and Technology Report</title>
+<style>
+  :root{
+    --ink:#1c1712; --ink2:#3a3228; --muted:#6a5f52; --dim:#8a7d6d;
+    --line:#ddd0bc; --line2:#c9b9a1; --paper:#f6efe3; --card:#fffaf0;
+    --accent:#0d7288; --accent-soft:#e0f0f3; --gold:#a9743b; --gold-soft:#f3e6cf;
+    --crit:#9e2018; --high:#a8620f; --med:#96700c; --ok:#2c6543; --low:#2a628f;
+    --mono:Consolas,"Cascadia Mono",monospace; --serif:Georgia,"Times New Roman",serif;
+    --sans:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  }
+  @page{
+    size:A4;margin:16mm 13mm 18mm;
+    @bottom-left{content:"SecLite 1.2.2  ·  Product & Technology Report";font:600 7pt Consolas,monospace;letter-spacing:.06em;color:#8a7d6d}
+    @bottom-right{content:"Page " counter(page) " of " counter(pages);font:600 7pt Consolas,monospace;letter-spacing:.06em;color:#8a7d6d}
+  }
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:var(--paper);color:var(--ink);font:10.2pt/1.52 var(--sans)}
+  .sheet{max-width:182mm;margin:0 auto;padding:2mm 0 6mm}
+  .break{break-before:page;page-break-before:always}
+  h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);margin:0}
+  h2{font-size:20pt;line-height:1.15;letter-spacing:-.01em;margin:0 0 3mm;break-after:avoid}
+  h3{font-size:12.5pt;margin:6mm 0 2mm;break-after:avoid}
+  h4{font-size:10.5pt;margin:4mm 0 1.5mm}
+  p{margin:0 0 2.6mm}
+  .lead{font-size:11.3pt;color:var(--ink2);line-height:1.55}
+  .mono{font-family:var(--mono);font-size:8.6pt}
+  .muted{color:var(--muted)}
+  .eyebrow{font:700 7.8pt/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px;margin:0 0 2.5mm}
+  .eyebrow::before{content:"";width:18px;height:2px;background:var(--gold)}
+  .rule{height:1px;background:linear-gradient(90deg,var(--line2),transparent);margin:5mm 0}
+  .small{font-size:8.6pt;color:var(--muted)}
+  a{color:var(--accent);text-decoration:none}
+
+  /* Cover */
+  .cover{background:#171310;color:#f4ead9;border-radius:5px;padding:14mm 13mm 11mm;min-height:243mm;position:relative;overflow:hidden;
+    background-image:
+      radial-gradient(520px 320px at 88% -6%,rgba(13,114,136,.34),transparent 62%),
+      radial-gradient(420px 280px at -8% 104%,rgba(169,116,59,.26),transparent 60%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 4px),
+      linear-gradient(160deg,#1d1813,#14100d 58%,#1a1511);}
+  .cover .brand{display:flex;align-items:center;gap:10px}
+  .cover .brand img{width:34px;height:34px;border-radius:8px;background:#0b1a1f;padding:4px}
+  .cover .brand b{display:block;font:700 13pt var(--sans);letter-spacing:.01em;color:#fff8ec}
+  .cover .brand span{display:block;font:600 7.2pt/1.5 var(--mono);letter-spacing:.22em;color:#c9b896;text-transform:uppercase}
+  .cover .coverbody{margin-top:28mm}
+  .cover .coverbody .kicker{font:700 8pt/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#7fc7d6;margin-bottom:5mm}
+  .cover h1{font-size:34pt;line-height:1.06;letter-spacing:-.015em;color:#fdf6e8;font-weight:400}
+  .cover h1 em{font-style:normal;color:#8fd3e0}
+  .cover .sub{margin-top:6mm;font-size:11.5pt;line-height:1.6;color:#cdbfa9;max-width:128mm}
+  .cover .goldline{width:46mm;height:3px;background:linear-gradient(90deg,#c69152,#7cc4d2);margin:8mm 0}
+  .cover .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm 8mm;margin-top:12mm;max-width:150mm}
+  .cover .facts div{border-top:1px solid rgba(255,255,255,.16);padding-top:2.4mm}
+  .cover .facts span{display:block;font:700 6.9pt/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9d8f7c}
+  .cover .facts b{display:block;font:600 10pt/1.5 var(--sans);color:#efe3cf}
+  .cover .foot{position:absolute;left:13mm;right:13mm;bottom:9mm;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.14);padding-top:3mm;font:600 7.6pt/1.5 var(--mono);letter-spacing:.1em;color:#9d8f7c;text-transform:uppercase}
+
+  /* KPI tiles */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:4mm 0 5mm}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:3.6mm 3.4mm;position:relative}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:4px 0 0 4px;background:var(--accent)}
+  .kpi b{display:block;font:600 17pt/1.1 var(--serif);color:var(--ink)}
+  .kpi span{display:block;margin-top:1.4mm;font:700 6.8pt/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+
+  /* Table of contents */
+  .toc{border:1px solid var(--line);background:var(--card);border-radius:5px;padding:6mm 7mm;margin-top:5mm}
+  .toc ol{margin:0;padding-left:5mm;columns:2;column-gap:12mm}
+  .toc li{margin:0 0 1.8mm;font-size:9.4pt;color:var(--ink2);break-inside:avoid}
+  .toc li::marker{color:var(--gold);font-family:var(--mono);font-size:8.4pt}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;margin:3mm 0 4mm;font-size:8.9pt}
+  thead{display:table-header-group}
+  th{font:700 7pt/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:left;padding:2mm 2.2mm;border-bottom:1.5px solid var(--line2);background:rgba(169,116,59,.05)}
+  td{padding:1.9mm 2.2mm;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr{break-inside:avoid}
+  td.id{font-family:var(--mono);font-size:7.9pt;color:var(--accent);white-space:nowrap}
+  .hash{font-family:var(--mono);font-size:7.1pt;word-break:break-all;line-height:1.45;color:var(--ink2)}
+  .sev{font:700 6.8pt/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .s-crit{color:var(--crit)} .s-high{color:var(--high)} .s-med{color:var(--med)} .s-low{color:var(--low)} .s-ok{color:var(--ok)}
+
+  /* Blocks */
+  .callout{border-left:3px solid var(--gold);background:linear-gradient(90deg,rgba(169,116,59,.09),rgba(169,116,59,.02));padding:3.6mm 4.4mm;border-radius:0 4px 4px 0;margin:4mm 0;font-size:9.4pt;color:var(--ink2)}
+  .callout b{color:var(--ink)}
+  .note{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:3.6mm 4.2mm;margin:3.5mm 0;font-size:9pt}
+  .note h4{margin:0 0 1.4mm;font-size:9.6pt}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:3mm 0}
+  .panel{border:1px solid var(--line);border-radius:5px;background:var(--card);padding:4.2mm 4.6mm}
+  .panel h4{margin-top:0}
+  ul.clean{margin:1.5mm 0 3mm;padding-left:4.5mm}
+  ul.clean li{margin:0 0 1.6mm}
+  ul.clean li::marker{color:var(--gold)}
+  ol.steps{margin:2mm 0 3mm;padding-left:5mm}
+  ol.steps li{margin:0 0 2mm}
+  ol.steps li::marker{color:var(--accent);font-family:var(--mono);font-weight:700;font-size:8.6pt}
+  code{font:8.4pt/1.5 var(--mono);background:#efe5d4;border:1px solid #e2d4be;border-radius:3px;padding:.3mm 1.2mm;color:#4a3d2e}
+  pre{font:7.6pt/1.55 var(--mono);background:#201a14;color:#e8dcc8;border-radius:4px;padding:2.8mm 3.4mm;overflow:auto;margin:2.5mm 0 3.5mm}
+  pre .c{color:#9c8b73}
+  .tagrow{display:flex;flex-wrap:wrap;gap:1.6mm;margin:2mm 0 3mm}
+  .tag{font:700 6.8pt/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:1.6mm 2.2mm;border:1px solid var(--line2);border-radius:20px;background:var(--card);color:var(--ink2)}
+  .tag.t1{border-color:#9fc6ce;background:var(--accent-soft);color:#0a5666}
+  .tag.t2{border-color:#dcc49d;background:var(--gold-soft);color:#7d541f}
+  figure{margin:4mm 0;break-inside:avoid}
+  figure img{width:100%;border:1px solid var(--line2);border-radius:4px;display:block}
+  figcaption{font-size:8pt;color:var(--dim);margin-top:1.6mm}
+  .pagehead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:2.2mm;margin-bottom:5mm;font:700 7pt/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+  .docmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:4mm}
+  .docmeta div{border:1px solid var(--line);border-radius:4px;padding:3mm;background:var(--card)}
+  .docmeta span{display:block;font:700 6.6pt/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .docmeta b{display:block;font-size:9pt;margin-top:1mm;color:var(--ink)}
+  .endmark{margin-top:9mm;border-top:1px solid var(--line);padding-top:4mm;text-align:center;font:700 7pt/1.6 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  #hosting pre{font-size:7.1pt;line-height:1.42;padding:2.4mm 3.2mm;margin:2mm 0 3mm}
+  #hosting .callout{padding:3mm 4.4mm;margin:3mm 0;font-size:9.2pt}
+  #hosting h3{margin-top:4.5mm}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="sheet">
+<section class="cover">
+  <div class="brand">
+    <img src="../site/assets/seclite-icon.png" alt="SecLite">
+    <div>
+      <b>SecLite</b>
+      <span>CoryTech Field Security</span>
+    </div>
+  </div>
+
+  <div class="coverbody">
+    <div class="kicker">Product &amp; Technology Report</div>
+    <h1>The auditor,<br>the website,<br><em>and how it ships.</em></h1>
+    <div class="sub">A complete account of SecLite 1.2.2: the free Windows security baseline auditor, the static download site with device-aware builds, the languages and tooling behind both, and the delivery and verification record for the public deployment.</div>
+    <div class="goldline"></div>
+    <div class="facts">
+      <div><span>Product</span><b>SecLite 1.2.2, free for Windows 10 &amp; 11</b></div>
+      <div><span>Publisher</span><b>CoryTech</b></div>
+      <div><span>Live site</span><b>seclite.mogoicollins.workers.dev</b></div>
+      <div><span>Report date</span><b>16 November 2026</b></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>General report · everything that was built</span>
+    <span>CoryTech · 2026</span>
+  </div>
+</section>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>Contents</span></div>
+  <div class="eyebrow">Read this first</div>
+  <h2>What this document covers</h2>
+  <p class="lead">This report explains what SecLite is, what the public website does, every language and runtime involved, how the packages are built, where the site is hosted, and what was verified before and after deployment. It is written for a general reader, with technical detail in the later sections.</p>
+
+  <div class="docmeta">
+    <div><span>Document</span><b>Product &amp; Technology Report</b></div>
+    <div><span>Applies to</span><b>SecLite 1.2.2</b></div>
+    <div><span>Status</span><b>Released and live</b></div>
+  </div>
+
+  <div class="toc">
+    <ol>
+      <li>Executive summary</li>
+      <li>The product: what SecLite does</li>
+      <li>The 40-control baseline</li>
+      <li>Reports, dashboard and live telemetry</li>
+      <li>The website: purpose and sections</li>
+      <li>Device-aware downloads</li>
+      <li>Languages and technology stack</li>
+      <li>Build, packaging and release pipeline</li>
+      <li>Installer and portable builds</li>
+      <li>Hosting and deployment</li>
+      <li>Verification record</li>
+      <li>Security, privacy and limitations</li>
+      <li>Roadmap and appendix</li>
+    </ol>
+  </div>
+
+  <div class="callout">
+    <b>One-line summary.</b> SecLite is a read-only Windows audit tool that grades 40 security controls and produces a self-contained case-file report; its website is a dependency-free static page that detects the visitor's CPU architecture and offers the matching installer or portable ZIP.
+  </div>
+</div>
+
+<!-- ============ 1. EXEC SUMMARY ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>01 · Executive summary</span></div>
+  <div class="eyebrow">Overview</div>
+  <h2>A small tool with a precise job</h2>
+  <p class="lead">SecLite checks whether a Windows PC is configured the way a careful administrator would configure it. It reads settings, scores them, explains the risk, and writes a report that can be handed to a client, an auditor, or kept for comparison.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>40</b><span>Security controls</span></div>
+    <div class="kpi"><b>6</b><span>Control categories</span></div>
+    <div class="kpi"><b>0</b><span>Runtime dependencies</span></div>
+    <div class="kpi"><b>0</b><span>Telemetry or accounts</span></div>
+  </div>
+
+  <p>Everything runs locally on the machine being audited. The engine is a PowerShell script; the report is a single offline HTML file; the download site is plain HTML, CSS and JavaScript hosted on Cloudflare's edge. There is no server, database, framework, build system, package manager, or third-party script anywhere in the product or the site.</p>
+
+  <div class="two">
+    <div class="panel">
+      <h4>What the user gets</h4>
+      <ul class="clean">
+        <li>A 0–100 severity-weighted score with a plain verdict.</li>
+        <li>A case-file report with a control ledger, evidence, and an exposure narrative.</li>
+        <li>A device dashboard: hardware, memory, CPU, network, storage, Wi-Fi.</li>
+        <li>Optional live telemetry, JSON/CSV export, and a dry-run remediation script.</li>
+        <li>An installer or a portable ZIP, matched to their PC's architecture.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>What it deliberately is not</h4>
+      <ul class="clean">
+        <li>Not an antivirus and not an infection detector.</li>
+        <li>Not a vulnerability scanner or penetration test.</li>
+        <li>Not a cloud service: no upload, no account, no background updater.</li>
+        <li>Not a system changer: the audit is read-only; fixes live in a separate, opt-in script.</li>
+        <li>Not a mobile app: Windows 10 and 11 desktops and laptops only.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Why the website exists</h3>
+  <p>The site is not a marketing shell around a download link. It does four concrete jobs:</p>
+  <ol class="steps">
+    <li><b>Explains the checks</b> before anyone runs the tool, so the audit is not a black box.</li>
+    <li><b>Detects the visitor's architecture</b> — x64, x86, ARM64 or ARM32 — and preselects the right build through the browser's User-Agent Data API, with a fallback for older browsers.</li>
+    <li><b>Publishes trust evidence</b>: the exact SHA-256 for each file, a checksum manifest, the license, and an honest note that the build is unsigned while the code-signing certificate is pending.</li>
+    <li><b>Hands over the file</b> with no account, no email capture, no tracker, and no external asset request.</li>
+  </ol>
+</div>
+
+<!-- ============ 2. PRODUCT ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>02 · The product</span></div>
+  <div class="eyebrow">What SecLite does</div>
+  <h2>Read the machine, grade the posture</h2>
+  <p>On launch, SecLite collects a single WMI/CIM snapshot and evaluates 40 controls against it. The work is read-only: checks inspect configuration, services, policy, registry values, disk and memory state, and installed security products. Nothing is changed. Mutation exists only in the generated remediation script, and only when the operator runs it with <code>-Apply</code>.</p>
+
+  <h3>Core behaviour</h3>
+  <table>
+    <thead><tr><th style="width:30%">Capability</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td><b>Scoring</b></td><td>Failures are weighted by severity — Critical 25, High 10, Medium 4, Low 1. A partial pass earns half credit. Unknown and Info are excluded from the score, and the report always shows coverage so a high score on thin evidence is visible.</td></tr>
+      <tr><td><b>Verdicts</b></td><td>Excellent 90–100, Good 75–89, At risk 55–74, Poor 35–54, Critical 0–34. A scan that measured nothing scores 0, not 100.</td></tr>
+      <tr><td><b>Console output</b></td><td>Colour-coded action list: one score line, then failing and warning items with severity and control ID. <code>-Quiet</code> reduces it to the headline plus actionable findings.</td></tr>
+      <tr><td><b>Artefacts</b></td><td>Self-contained HTML report, JSON record, and a remediation script. CSV is optional. Each can be suppressed with <code>-NoHtml</code>, <code>-NoJson</code>, or <code>-NoRemediation</code>.</td></tr>
+      <tr><td><b>Automation</b></td><td><code>-MinimumScore</code> returns exit code 2 when the score falls below a threshold, so a scheduled task or CI job can gate on posture. Exit code 0 means the scan completed.</td></tr>
+      <tr><td><b>Policy overrides</b></td><td><code>seclite.config.json</code> can adjust thresholds (free disk, password length, lockout, startup items, firmware age, scan recency) and mark findings as knowingly accepted, converting them to Info.</td></tr>
+      <tr><td><b>Elevation</b></td><td><code>Run.cmd</code> asks for administrator rights through UAC. Two controls need it (Defender exclusions and disk encryption). If declined, the scan continues as a standard user with reduced coverage rather than failing.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Where the outputs go</h3>
+  <p>In the installed build, reports are written to <code>%USERPROFILE%\Documents\SecLite Reports\</code> so a standard user can open them without touching Program Files. In the portable build and source tree they are written beside the app in <code>reports\</code>. The <code>SECLITE_REPORTS</code> environment variable or <code>-OutDir</code> can redirect them.</p>
+
+  <div class="note">
+    <h4>Design principle: no false confidence</h4>
+    <p style="margin:0">When a data source is unavailable, the control reports <b>Unknown</b> and stays in the report. It is never silently dropped and never guessed as a pass. This keeps scores comparable between machines and between runs on the same machine.</p>
+  </div>
+</div>
+
+<!-- ============ 3. CONTROLS ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>03 · Control catalogue</span></div>
+  <div class="eyebrow">What it checks</div>
+  <h2>Forty controls, six categories</h2>
+  <p>Every control has a severity, a piece of evidence, a plain-English explanation, and (where possible) a fix command. The catalogue below is the exact set evaluated by version 1.2.2.</p>
+
+  <table>
+    <thead><tr><th style="width:12%">ID</th><th style="width:11%">Severity</th><th>Control</th></tr></thead>
+    <tbody>
+      <tr><td colspan="3" style="background:rgba(169,116,59,.06);font:700 7.4pt/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">OS &amp; Patching — 4 controls</td></tr>
+      <tr><td class="id">OS-001</td><td class="sev s-crit">Critical</td><td>Operating system still supported</td></tr>
+      <tr><td class="id">OS-002</td><td class="sev s-high">High</td><td>Security updates current</td></tr>
+      <tr><td class="id">OS-003</td><td class="sev s-low">Low</td><td>No update awaiting reboot</td></tr>
+      <tr><td class="id">OS-004</td><td class="sev s-med">Medium</td><td>Firmware recently updated</td></tr>
+      <tr><td colspan="3" style="background:rgba(169,116,59,.06);font:700 7.4pt/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Accounts &amp; Logon — 7 controls</td></tr>
+      <tr><td class="id">ACC-001</td><td class="sev s-high">High</td><td>Guest account disabled</td></tr>
+      <tr><td class="id">ACC-002</td><td class="sev s-med">Medium</td><td>Built-in Administrator disabled</td></tr>
+      <tr><td class="id">ACC-003</td><td class="sev s-high">High</td><td>Account lockout configured</td></tr>
+      <tr><td class="id">ACC-004</td><td class="sev s-med">Medium</td><td>Minimum password length</td></tr>
+      <tr><td class="id">ACC-005</td><td class="sev s-high">High</td><td>Automatic logon disabled</td></tr>
+      <tr><td class="id">ACC-006</td><td class="sev s-high">High</td><td>No passwordless interactive accounts</td></tr>
+      <tr><td class="id">ACC-007</td><td class="sev s-low">Low</td><td>Local admin group is minimal</td></tr>
+      <tr><td colspan="3" style="background:rgba(169,116,59,.06);font:700 7.4pt/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Malware Protection — 9 controls</td></tr>
+      <tr><td class="id">AV-001</td><td class="sev s-crit">Critical</td><td>Real-time protection enabled</td></tr>
+      <tr><td class="id">AV-002</td><td class="sev s-high">High</td><td>Tamper protection on</td></tr>
+      <tr><td class="id">AV-003</td><td class="sev s-high">High</td><td>Virus signatures current</td></tr>
+      <tr><td class="id">AV-004</td><td class="sev s-med">Medium</td><td>Full scan performed</td></tr>
+      <tr><td class="id">AV-005</td><td class="sev s-med">Medium</td><td>Potentially unwanted app blocking</td></tr>
+      <tr><td class="id">AV-006</td><td class="sev s-low">Low</td><td>Cloud protection sensitivity</td></tr>
+      <tr><td class="id">AV-007</td><td class="sev s-med">Medium</td><td>Attack surface reduction rules</td></tr>
+      <tr><td class="id">AV-008</td><td class="sev s-med">Medium</td><td>No risky antivirus exclusions</td></tr>
+      <tr><td class="id">AV-009</td><td class="sev s-low">Low</td><td>Antivirus inventory</td></tr>
+      <tr><td colspan="3" style="background:rgba(169,116,59,.06);font:700 7.4pt/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Network Exposure — 8 controls</td></tr>
+      <tr><td class="id">NET-001</td><td class="sev s-high">High</td><td>Firewall enabled on every profile</td></tr>
+      <tr><td class="id">NET-002</td><td class="sev s-high">High</td><td>Remote Desktop disabled</td></tr>
+      <tr><td class="id">NET-003</td><td class="sev s-high">High</td><td>SMBv1 disabled</td></tr>
+      <tr><td class="id">NET-004</td><td class="sev s-med">Medium</td><td>SMB signing required</td></tr>
+      <tr><td class="id">NET-005</td><td class="sev s-med">Medium</td><td>SMB encryption on</td></tr>
+      <tr><td class="id">NET-006</td><td class="sev s-med">Medium</td><td>No high-risk ports listening</td></tr>
+      <tr><td class="id">NET-007</td><td class="sev s-low">Low</td><td>Media sharing disabled</td></tr>
+      <tr><td class="id">NET-008</td><td class="sev s-low">Low</td><td>LLMNR disabled</td></tr>
+      <tr><td colspan="3" style="background:rgba(169,116,59,.06);font:700 7.4pt/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">System Hardening — 10 controls</td></tr>
+      <tr><td class="id">HRD-001</td><td class="sev s-high">High</td><td>UAC enabled with secure desktop</td></tr>
+      <tr><td class="id">HRD-002</td><td class="sev s-med">Medium</td><td>Secure Boot enabled</td></tr>
+      <tr><td class="id">HRD-003</td><td class="sev s-med">Medium</td><td>Virtualization-based security running</td></tr>
+      <tr><td class="id">HRD-004</td><td class="sev s-high">High</td><td>System drive encrypted</td></tr>
+      <tr><td class="id">HRD-005</td><td class="sev s-low">Low</td><td>TPM available</td></tr>
+      <tr><td class="id">HRD-006</td><td class="sev s-med">Medium</td><td>NTLMv1 refused</td></tr>
+      <tr><td class="id">HRD-007</td><td class="sev s-med">Medium</td><td>No unquoted service paths</td></tr>
+      <tr><td class="id">HRD-008</td><td class="sev s-low">Low</td><td>PowerShell logging enabled</td></tr>
+      <tr><td class="id">HRD-009</td><td class="sev s-low">Low</td><td>SmartScreen enabled</td></tr>
+      <tr><td class="id">HRD-010</td><td class="sev s-low">Low</td><td>Startup items restrained</td></tr>
+      <tr><td colspan="3" style="background:rgba(169,116,59,.06);font:700 7.4pt/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Capacity — 2 controls</td></tr>
+      <tr><td class="id">CAP-001</td><td class="sev s-high">High</td><td>System drive has free space</td></tr>
+      <tr><td class="id">CAP-002</td><td class="sev s-low">Low</td><td>Memory headroom</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ 4. REPORT ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>04 · Report &amp; telemetry</span></div>
+  <div class="eyebrow">The case file</div>
+  <h2>Not another wall of green ticks</h2>
+  <p>The HTML report is framed as a security case file. The score and verdict are stamped into a vector wax seal whose colour follows the result, the title bar carries a case number, and the page carries a read-only examination stamp. It is fully offline: the icon is embedded as a data URI and no asset is fetched from the network.</p>
+
+  <div class="two">
+    <div class="panel">
+      <h4>Report structure</h4>
+      <ul class="clean">
+        <li><b>Overview</b> — verdict seal, severity chips, coverage, and the control ledger.</li>
+        <li><b>Control ledger</b> — all 40 checks in one grid, grouped by category; fail, partial, pass, unknown and info each have a distinct mark.</li>
+        <li><b>Exposure chain</b> — failed and partial controls mapped to Entry, Credentials, Persistence and Impact, with a visibility-gaps line.</li>
+        <li><b>Device &amp; telemetry</b> — specifications, memory, CPU, network, storage and a Wi-Fi connection card.</li>
+        <li><b>Findings</b> — searchable evidence cards with fix commands.</li>
+        <li><b>About</b> — scope, method, scoring and limits.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Interaction</h4>
+      <ul class="clean">
+        <li>Click a ledger mark or chain link to filter findings to that control and jump to its evidence.</li>
+        <li>Search by ID, title, evidence or fix; press <code>/</code> to focus, <code>Esc</code> to clear.</li>
+        <li>Filter by status or severity with buttons or keys <code>1</code>–<code>7</code>.</li>
+        <li>Parchment and espresso themes; the choice persists.</li>
+        <li>Hover, focus, pressed states everywhere; motion is removed for reduced-motion and print.</li>
+        <li>The narrow layout folds the rail into a top bar and stacks the dashboard.</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure>
+    <img src="../site/assets/screenshots/report-overview.png" alt="SecLite report overview">
+    <figcaption>Report overview: wax-seal verdict, severity chips and the start of the 40-control ledger.</figcaption>
+  </figure>
+
+  <h3>Live telemetry</h3>
+  <p>Running <code>Live.cmd</code> (or the engine with <code>-Live</code>) starts a one-second collector after the scan. It rewrites a sibling <code>seclite-live.js</code> file with memory, CPU, process, network, Wi-Fi signal and volume figures; the report reads it through a cache-busted script tag. Updates therefore work from <code>file://</code> with no local server and no network traffic. A local mutex ensures one feed at a time. If the feed stops, the page labels the figures as the last sample instead of pretending they are current.</p>
+
+  <p>The dashboard adds a connection watch card with graded Wi-Fi signal (Strong ≥80%, Good 60–79%, Fair 40–59%, Weak &lt;40%), a 30-sample sparkline, exact per-sample deltas, SSID, adapter, link speed, radio and channel, plus a scrolling "live wire" ticker of the headline figures. These are informational and never scored.</p>
+</div>
+
+<!-- ============ 5. WEBSITE ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>05 · The website</span></div>
+  <div class="eyebrow">The public site</div>
+  <h2>A static page that does the whole job</h2>
+  <p>The site is a single generated HTML document plus local images, served from Cloudflare's edge. It has no framework, no external fonts, no analytics, no cookies and no third-party requests. Its layout follows the product's parchment/espresso identity: warm paper, bronze rules, cyan accents and monospaced case-file labels.</p>
+
+  <h3>Sections and their purpose</h3>
+  <table>
+    <thead><tr><th style="width:26%">Section</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hero / Why SecLite</b></td><td>States the promise — a quick audit should not be a black box — and explains the four things the tool produces.</td></tr>
+      <tr><td><b>What it checks</b></td><td>Lists the 40 controls by category and severity so the visitor knows the scope before running anything.</td></tr>
+      <tr><td><b>Preview</b></td><td>Real, sanitized captures of the report: overview, ledger and findings, with the case-file design visible.</td></tr>
+      <tr><td><b>Privacy</b></td><td>Explains, in themed cards, that data never leaves the PC: no upload, no account, no telemetry, no background service.</td></tr>
+      <tr><td><b>Install</b></td><td>Four steps: choose the build, verify the hash, approve UAC, open the report. Includes the verification command and license link.</td></tr>
+      <tr><td><b>Release notes</b></td><td>Version 1.2.2 notes: multi-architecture packages, PowerShell 4.0 runtime, ARM32 caveat, report and telemetry changes.</td></tr>
+      <tr><td><b>Download</b></td><td>Device-aware architecture tiles, installer and portable cards, per-file size and SHA-256, ARM32 notice, checksum manifest and license links.</td></tr>
+      <tr><td><b>FAQ</b></td><td>Twelve direct answers, including "Does it work on ARM?", "Will it change my settings?", "Does it send my report anywhere?" and the SmartScreen warning.</td></tr>
+      <tr><td><b>404</b></td><td>A branded page that returns HTTP 404 and routes visitors back to the download or FAQ.</td></tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <img src="../reports/preview-1.2.2/download-section.png" alt="SecLite download section">
+    <figcaption>The download section on the live-style page: architecture chooser, detected build, installer and portable cards.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <b>No dependencies, on purpose.</b> The site ships zero JavaScript libraries, zero webfonts and zero remote images. Everything renders from the same three files the browser already understands: HTML, CSS and a small amount of vanilla JavaScript.
+  </div>
+
+  <p>Every site build also re-renders this report and publishes it at <code>downloads/SecLite-Project-Report.pdf</code>, linked from the footer, so the copy on the site always matches the build that produced it.</p>
+</div>
+
+<!-- ============ 6. CHOOSER ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>06 · Device-aware downloads</span></div>
+  <div class="eyebrow">Choosing the right build</div>
+  <h2>The page reads the device, the visitor stays in control</h2>
+  <p>Four architecture-tagged portable packages and one architecture-neutral installer are published. The page attempts detection, preselects a tile, and then leaves every choice editable. Detection never blocks the download.</p>
+
+  <h3>Detection flow</h3>
+  <ol class="steps">
+    <li><b>User-Agent Data API.</b> When available, the page requests high-entropy values <code>architecture</code> and <code>bitness</code> asynchronously.</li>
+    <li><b>User-Agent fallback.</b> Older browsers are parsed for ARM64/ARM and x64/x86 tokens.</li>
+    <li><b>Time guard.</b> A 1.5-second guard prevents a slow API from leaving the page undecided; the default is x64.</li>
+    <li><b>Preselect and explain.</b> The matching tile is highlighted with a "This PC" chip and the note reads "Detected this PC: 64-bit x64. That build is selected."</li>
+    <li><b>Manual override.</b> Clicking another tile rewrites the hero button, the card filenames, sizes and hashes, and changes the note to "You are viewing the ARM64 build instead."</li>
+  </ol>
+
+  <table>
+    <thead><tr><th style="width:14%">Build</th><th style="width:18%">Tier</th><th style="width:16%">Installer</th><th>Audience</th></tr></thead>
+    <tbody>
+      <tr><td class="id">x64</td><td>Supported</td><td>Yes</td><td>Standard 64-bit desktops and laptops (Intel/AMD).</td></tr>
+      <tr><td class="id">x86</td><td>Supported</td><td>Yes</td><td>Older PCs running 32-bit Windows 10.</td></tr>
+      <tr><td class="id">ARM64</td><td>Supported</td><td>Yes</td><td>Snapdragon X, Surface Pro X and other Windows on ARM64 devices.</td></tr>
+      <tr><td class="id">ARM32</td><td>Best effort</td><td>No</td><td>Windows RT and legacy 32-bit ARM. Portable only: stock RT blocks third-party installers, ships PowerShell 4.0 and lacks a modern report browser.</td></tr>
+    </tbody>
+  </table>
+
+  <p>When ARM32 is selected, the installer card is hidden and replaced by an honest notice explaining why there is no ARM32 setup and directing the visitor to the portable ZIP. The installer itself is a single AnyCPU executable that works on x64, x86 and ARM64.</p>
+
+  <h3>Trust signals on the page</h3>
+  <div class="tagrow">
+    <span class="tag t1">Per-file SHA-256</span>
+    <span class="tag t1">SHA256SUMS.txt</span>
+    <span class="tag t1">License</span>
+    <span class="tag t2">Unsigned-build notice</span>
+    <span class="tag">Verify command</span>
+    <span class="tag">Copy buttons</span>
+    <span class="tag">No trackers</span>
+  </div>
+
+  <p>Each card shows the filename, human-readable size, version and the full lowercase SHA-256. A <b>COPY</b> button uses the Clipboard API with a select-the-text fallback for restricted contexts. The install section also prints <code>Get-FileHash .\SecLite-Setup-1.2.2.exe -Algorithm SHA256</code> so the visitor can verify locally.</p>
+</div>
+
+<!-- ============ 7. LANGUAGES ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>07 · Languages &amp; stack</span></div>
+  <div class="eyebrow">Everything used</div>
+  <h2>Five languages, zero frameworks</h2>
+  <p>SecLite is deliberately built from what Windows already ships. There is no Node, Python, Java, .NET SDK or package manager in the runtime or the build. The only compiled component is the setup launcher, built with the C# compiler that is part of the .NET Framework.</p>
+
+  <table>
+    <thead><tr><th style="width:17%">Language</th><th style="width:30%">Used for</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>PowerShell</b></td><td>Audit engine, check logic, scoring, report renderer, build and release scripts, installer scripts</td><td>Windows PowerShell 4.0+ (5.1 recommended). Engine ~2,470 lines; report renderer ~2,220 lines. Uses WMI/CIM, ADSI, registry, <code>netsh</code> and .NET classes.</td></tr>
+      <tr><td><b>HTML5</b></td><td>Download site, HTML report, 404 page</td><td>Semantic landmarks, inline JSON data island, JSON-LD, <code>noscript</code> fallback. No templating engine: placeholders are replaced by the PowerShell build.</td></tr>
+      <tr><td><b>CSS3</b></td><td>Site and report design</td><td>Custom properties, gradient and <code>color-mix</code> theming, grid and flex layout, responsive breakpoints, hover media queries, <code>prefers-reduced-motion</code>, print styles.</td></tr>
+      <tr><td><b>JavaScript</b></td><td>Site interactions</td><td>Vanilla ES5-compatible code, no framework. Device detection, chooser state, theme persistence, copy buttons, FAQ accordions, nav scroll, reveal animations.</td></tr>
+      <tr><td><b>C#</b></td><td>The setup launcher EXE</td><td>Single-file AnyCPU WinForms-style launcher compiled with the built-in <code>csc.exe</code> (.NET Framework 4). Embeds 16 payload resources, extracts them, runs the install script with UAC.</td></tr>
+      <tr><td><b>Batch (CMD)</b></td><td>Launchers</td><td><code>Run.cmd</code> requests elevation and falls back to a standard-user scan; <code>Live.cmd</code> starts telemetry; <code>Install.cmd</code>/<code>Uninstall.cmd</code> hand off to PowerShell.</td></tr>
+      <tr><td><b>JSON</b></td><td>Metadata and configuration</td><td><code>version.json</code>, <code>release.json</code>, <code>installed.json</code>, scan JSON output, policy overrides.</td></tr>
+      <tr><td><b>Markdown</b></td><td>Documentation</td><td>README with usage, options, scoring, limits and roadmap.</td></tr>
+      <tr><td><b>Config text</b></td><td>Hosting</td><td><code>_headers</code> (security and cache rules), <code>robots.txt</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Platform surfaces used by the engine</h3>
+  <div class="tagrow">
+    <span class="tag">WMI / CIM</span><span class="tag">Registry</span><span class="tag">ADSI (WinNT)</span><span class="tag">netsh WLAN</span><span class="tag">Get-MpComputerStatus</span><span class="tag">Get-BitLockerVolume</span><span class="tag">Get-NetTCPConnection</span><span class="tag">Get-CimInstance</span><span class="tag">Performance counters</span><span class="tag">File hashing</span>
+  </div>
+
+  <h3>Code size at 1.2.2</h3>
+  <table>
+    <thead><tr><th style="width:44%">File</th><th style="width:18%">Lines</th><th style="width:18%">Size</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">SecLite.ps1</td><td>2,473</td><td>115 KB</td><td>Engine, collectors, checks, scoring, CLI</td></tr>
+      <tr><td class="mono">Report.ps1</td><td>2,221</td><td>123 KB</td><td>HTML report renderer (dot-sourced)</td></tr>
+      <tr><td class="mono">release/site.template.html</td><td>1,039</td><td>70 KB</td><td>Download site template (19 placeholders)</td></tr>
+      <tr><td class="mono">release/Build-Release.ps1</td><td>623</td><td>26 KB</td><td>Packaging, installer, checksums, site build</td></tr>
+      <tr><td class="mono">release/Build-Site.ps1</td><td>261</td><td>10 KB</td><td>Site rebuild from existing artifacts</td></tr>
+      <tr><td class="mono">release/installer/Install.ps1</td><td>175</td><td>7 KB</td><td>Per-machine install logic</td></tr>
+      <tr><td class="mono">release/404.template.html</td><td>112</td><td>5 KB</td><td>Branded not-found page</td></tr>
+      <tr><td class="mono">Run.cmd / Live.cmd</td><td>36</td><td>1 KB</td><td>Elevation and telemetry launchers</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ 8. PIPELINE ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>08 · Build &amp; packaging</span></div>
+  <div class="eyebrow">From source to published file</div>
+  <h2>One command builds the whole release</h2>
+  <p><code>.\release\Build-Release.ps1</code> performs the entire release in a fixed order and refuses to overwrite an existing version. A second script, <code>Build-Site.ps1</code>, regenerates only the site when the binaries have not changed.</p>
+
+  <ol class="steps">
+    <li><b>Validate.</b> Every PowerShell file is parsed with the language parser; a syntax error stops the build before anything is written.</li>
+    <li><b>Stage.</b> The runtime payload is copied into a versioned package folder with <code>release.json</code> describing product, version, architecture support and installer availability.</li>
+    <li><b>Compile the launcher.</b> A C# source template is compiled with <code>csc.exe</code> into a single AnyCPU setup EXE. The payload is embedded as manifest resources named <code>SecLitePayload.&lt;path&gt;</code>; the launcher extracts them and starts the install script with UAC.</li>
+    <li><b>Build four architecture packages.</b> For each of x64, x86, ARM64 and ARM32, the package is copied to a staging folder, its <code>release.json</code> is rewritten with architecture-specific metadata (tier, installer support, platforms), and its <code>SHA256SUMS.txt</code> is recomputed.</li>
+    <li><b>Zip to spec.</b> Both <code>Compress-Archive</code> and .NET Framework's <code>ZipFile</code> write backslash entry names, which other extractors misread. The build uses a custom writer that creates entries with forward slashes, validated against the ZIP specification.</li>
+    <li><b>Hash.</b> The setup EXE and every ZIP are hashed with SHA-256; a manifest is written with the setup first, then the four packages.</li>
+    <li><b>Render the site.</b> Assets and current binaries are copied into <code>site/downloads</code>, the template's 19 placeholders are replaced, <code>version.json</code> is generated with a per-architecture download map, and <code>_headers</code>, <code>robots.txt</code> and the 404 page are written.</li>
+    <li><b>Publish set.</b> For deployment, a separate copy-only folder (<code>publish/</code>) is created containing only the current version. Older builds stay in <code>dist/</code> and <code>site/downloads/</code> and are never uploaded.</li>
+  </ol>
+
+  <div class="callout">
+    <b>Why the publish folder exists.</b> The site source directory retains every historical build (1.0.0, 1.1.0, 1.2.0, 1.2.1) for traceability. Uploading it as-is would make old binaries publicly reachable. The deploy step copies only the current page, assets, setup, four ZIPs, license and checksums into a clean directory, leaving the originals untouched.
+  </div>
+
+  <h3>Release contents</h3>
+  <table>
+    <thead><tr><th style="width:34%">Artifact</th><th style="width:22%">Size</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">SecLite-Setup-1.2.2.exe</td><td>584,704 bytes</td><td>Universal AnyCPU installer for x64, x86 and ARM64; embeds the full payload.</td></tr>
+      <tr><td class="mono">SecLite-1.2.2-x64-portable.zip</td><td>276,904 bytes</td><td>Portable build for standard 64-bit PCs.</td></tr>
+      <tr><td class="mono">SecLite-1.2.2-x86-portable.zip</td><td>276,902 bytes</td><td>Portable build for 32-bit Windows 10.</td></tr>
+      <tr><td class="mono">SecLite-1.2.2-ARM64-portable.zip</td><td>276,908 bytes</td><td>Portable build for Windows on ARM64.</td></tr>
+      <tr><td class="mono">SecLite-1.2.2-ARM32-portable.zip</td><td>276,927 bytes</td><td>Best-effort portable build for Windows RT / 32-bit ARM.</td></tr>
+      <tr><td class="mono">SHA256SUMS.txt</td><td>487 bytes</td><td>Five lines: setup followed by the four architecture packages.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Each package contains 16 files: the engine, report renderer, launchers, install/uninstall scripts, README, license, release metadata, sample configuration, three brand assets, and the checksum manifest. Every ZIP carries 15 internal hashes (the manifest excludes itself).</p>
+</div>
+
+<!-- ============ 9. INSTALLER ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>09 · Installed &amp; portable</span></div>
+  <div class="eyebrow">How it lands on a PC</div>
+  <h2>Two delivery shapes, same engine</h2>
+
+  <div class="two">
+    <div class="panel">
+      <h4>Installer</h4>
+      <ul class="clean">
+        <li>One AnyCPU setup EXE; works on x64, x86 and ARM64.</li>
+        <li>Requires administrator approval through UAC.</li>
+        <li>Installs to <code>C:\Program Files\SecLite</code>.</li>
+        <li>Creates Start Menu and desktop shortcuts with the SecLite icon.</li>
+        <li>Registers an uninstall entry with display name, version, publisher and estimated size.</li>
+        <li>Reports go to <code>Documents\SecLite Reports</code> for the current user.</li>
+        <li>Upgrades by installing the newer setup over the old version.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Portable</h4>
+      <ul class="clean">
+        <li>Extract anywhere; no installation and no registry writes.</li>
+        <li>Run <code>Run.cmd</code>; reports stay beside the app.</li>
+        <li>Same elevation behaviour: asks for admin, continues limited if declined.</li>
+        <li>Available for all four architectures, including ARM32.</li>
+        <li>SHA-256 on the download card matches the published manifest.</li>
+        <li>Ideal for USB media, lab machines and Windows RT.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Launch behaviour</h3>
+  <p><code>Run.cmd</code> tests for elevation with <code>fltmc</code>. If it is not elevated and <code>SECLITE_NO_ELEVATE</code> is not set, it re-launches itself with <code>Start-Process -Verb RunAs</code>. If the user declines, the launcher prints a clear message and continues with a standard-user scan. Setting <code>SECLITE_NO_ELEVATE=1</code> skips the prompt entirely for scheduled tasks.</p>
+
+  <h3>Uninstall</h3>
+  <p><code>Uninstall.ps1</code> removes the installation folder and shortcuts and removes the uninstall registry key. Reports in Documents are intentionally left in place; the operator decides whether to keep them.</p>
+
+  <div class="note">
+    <h4>Signing status</h4>
+    <p style="margin:0">Version 1.2.2 is unsigned while the CoryTech code-signing certificate is being issued. Windows SmartScreen may show "Windows protected your PC" on first launch; <b>More info → Run anyway</b> is the expected path, after verifying the published SHA-256. Signing is a build flag: <code>Build-Release.ps1 -CertificateThumbprint &lt;thumbprint&gt;</code> signs and timestamps the setup once the certificate is installed. The site detects a valid signature and switches its notice automatically on the next build.</p>
+  </div>
+</div>
+
+<!-- ============ 10. HOSTING ============ -->
+<div class="sheet break" id="hosting">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>10 · Hosting</span></div>
+  <div class="eyebrow">On the edge</div>
+  <h2>Cloudflare, static, no origin server</h2>
+  <p>The public site is deployed as a Cloudflare Worker with static assets, uploaded through the "Upload your static files" flow. There is no origin server, database, container or build step in production: Cloudflare serves the files directly from its edge network with automatic HTTPS.</p>
+
+  <table>
+    <thead><tr><th style="width:26%">Item</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td><b>Live URL</b></td><td class="mono">https://seclite.mogoicollins.workers.dev</td></tr>
+      <tr><td><b>Deployment</b></td><td>Worker named <code>seclite</code>, production, automatic deployment on upload; the deployable set is the clean <code>publish/</code> folder (18 files, ~2.7 MB).</td></tr>
+      <tr><td><b>Headers</b></td><td><code>_headers</code> is honoured at the edge: CSP, HSTS (one year), <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, COOP/CORP same-origin, a restrictive Permissions Policy and a strict Referrer Policy.</td></tr>
+      <tr><td><b>Caching</b></td><td>HTML and 404 revalidate immediately; <code>version.json</code> caches for five minutes; downloads for one hour; assets for one week. The HTML response is also confirmed as a Cloudflare cache HIT.</td></tr>
+      <tr><td><b>Downloads</b></td><td>Served with correct content types (<code>application/x-msdownload</code>, <code>application/zip</code>) and verified byte-for-byte against the local publish set.</td></tr>
+      <tr><td><b>404</b></td><td>Unknown paths return the branded <code>404.html</code> with HTTP status 404, not a generic edge error.</td></tr>
+      <tr><td><b>Updates</b></td><td>Rebuild the release, refresh <code>publish/</code> with only the new version, upload again. Deployments are atomic; rollback is available from the Deployments tab.</td></tr>
+      <tr><td><b>Custom domain</b></td><td>Added under the Worker's Settings → Domains &amp; Routes. Cloudflare provisions the certificate; SSL should be Full (strict).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Deployment shape</h3>
+  <pre>source tree  ──Build-Release.ps1──▶  dist/  ──site build──▶  site/
+     │                               │                       │
+     └── engine + templates           └── setup + 4 ZIPs      └── page, assets, version.json
+                                                               │
+                                              copy current-version files only
+                                                               ▼
+                                                        publish/ (18 files)
+                                                               │
+                                                    drag-and-drop / Wrangler
+                                                               ▼
+                                        Cloudflare Worker · seclite.mogoicollins.workers.dev</pre>
+
+  <div class="callout">
+    <b>Why a Worker rather than a traditional host.</b> The whole site weighs less than 3 MB and never changes at runtime. Edge hosting gives HTTPS, global caching and DDoS protection with no server to patch, which matches the product's low-footprint, no-backend design.
+  </div>
+</div>
+
+<!-- ============ 11. VERIFICATION ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>11 · Verification</span></div>
+  <div class="eyebrow">Evidence</div>
+  <h2>What was tested, and what it returned</h2>
+
+  <h3>Static site checks</h3>
+  <table>
+    <thead><tr><th style="width:40%">Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Unreplaced template placeholders</td><td>0</td></tr>
+      <tr><td>Duplicate element IDs</td><td>0 (30 unique IDs)</td></tr>
+      <tr><td>Broken local links or missing files</td><td>0 (9 references checked)</td></tr>
+      <tr><td>Broken in-page anchors</td><td>0 (10 anchors)</td></tr>
+      <tr><td>SHA256SUMS entries</td><td>5, all matching</td></tr>
+      <tr><td>version.json targets</td><td>All present; version 1.2.2; architectures x64, x86, ARM64, ARM32</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Package checks</h3>
+  <table>
+    <thead><tr><th style="width:40%">Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Setup metadata</td><td>File version 1.2.2.0; product SecLite; company CoryTech; unsigned as expected</td></tr>
+      <tr><td>Embedded installer payload</td><td>16 resources; all 11 checked payload hashes match the source package</td></tr>
+      <tr><td>ZIP contents</td><td>16 entries per architecture; forward-slash entry names; 15/15 internal checksums valid</td></tr>
+      <tr><td>Architecture metadata</td><td>x64/x86/ARM64 supported with installer; ARM32 best-effort, portable only</td></tr>
+      <tr><td>Universal archive</td><td>Lists all four architectures and installer support for x64/x86/ARM64</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Published hashes (SHA-256)</h3>
+  <table>
+    <thead><tr><th style="width:28%">File</th><th style="width:18%">Size</th><th>SHA-256</th></tr></thead>
+    <tbody>
+      <tr><td>Setup 1.2.2</td><td>584,704 B</td><td class="hash">7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21</td></tr>
+      <tr><td>x64 ZIP</td><td>276,904 B</td><td class="hash">bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380</td></tr>
+      <tr><td>x86 ZIP</td><td>276,902 B</td><td class="hash">e05bbbe684a4c60fe6528a65645009f37ef6423d70a4496693e6d65a2e4cd27b</td></tr>
+      <tr><td>ARM64 ZIP</td><td>276,908 B</td><td class="hash">e9e45bd64ad7db14a18c7844ab5be7dd37d3c3e7f98128ac2cfee4676e8ac71c</td></tr>
+      <tr><td>ARM32 ZIP</td><td>276,927 B</td><td class="hash">7222f79e2452d42d763d001c167c44e1b859e81ec42a4d68d74ed678ba1404e9</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Live deployment checks</h3>
+  <table>
+    <thead><tr><th style="width:36%">Request</th><th>Observed</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /</code></td><td>200, 73,654 bytes, byte-identical to publish; CSP/HSTS/nosniff/COOP/CORP/frame denial present; cache HIT</td></tr>
+      <tr><td><code>GET /version.json</code></td><td>200, application/json, version 1.2.2, cache 300 s</td></tr>
+      <tr><td><code>GET /does-not-exist</code></td><td>404 with the branded SecLite page</td></tr>
+      <tr><td>Setup and all four ZIPs</td><td>200 with matching content types and byte sizes; downloaded hashes match the manifest</td></tr>
+      <tr><td>Assets and auxiliary files</td><td>icon, screenshots, license and checksum manifest all 200 with correct types</td></tr>
+      <tr><td>Chooser on live site</td><td>x64 detected and preselcted; ARM32 hides the installer and switches the hero to the portable ZIP</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Engine smoke test</h3>
+  <p><code>SecLite.ps1 -ListChecks</code> printed the full 40-control catalogue. A non-elevated scan into a verification folder completed in 38.6 seconds with a score of 63/100, coverage 95%, and 8 fail / 12 warn / 17 pass / 2 unknown / 1 info. The JSON record reported version 1.2.2, correct CoryTech attribution and standard-user context; the HTML report rendered all 40 controls offline with no encoding defects and no horizontal overflow.</p>
+</div>
+
+<!-- ============ 12. SECURITY & LIMITS ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>12 · Security &amp; limits</span></div>
+  <div class="eyebrow">Posture</div>
+  <h2>Privacy by construction</h2>
+
+  <div class="two">
+    <div class="panel">
+      <h4>Privacy</h4>
+      <ul class="clean">
+        <li>No telemetry, analytics, advertising or crash reporting.</li>
+        <li>No account, email address or license key.</li>
+        <li>No network calls from the scan, the report or the live feed.</li>
+        <li>No cookies on the website; theme preference is stored locally.</li>
+        <li>No third-party fonts, scripts or images on the site.</li>
+        <li>Reports stay wherever the operator chooses.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Site hardening</h4>
+      <ul class="clean">
+        <li>Strict Content Security Policy, self-only sources.</li>
+        <li><code>X-Frame-Options: DENY</code> and CSP <code>frame-ancestors 'none'</code>.</li>
+        <li>HSTS for one year; HTTPS only at the edge.</li>
+        <li>COOP and CORP same-origin isolation.</li>
+        <li>Camera, microphone and geolocation denied by policy.</li>
+        <li>No inline event handlers; no <code>eval</code>; no remote includes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Known limitations</h3>
+  <ul class="clean">
+    <li><b>Unsigned build.</b> SmartScreen may warn until the CoryTech certificate is applied; hashes are published so users can verify before running.</li>
+    <li><b>Configuration, not compromise.</b> SecLite grades whether controls are configured. It does not detect an active infection, and it is not a vulnerability scan or penetration test.</li>
+    <li><b>Windows only.</b> Windows 10 and 11 desktops and laptops. No macOS, Linux, phone or tablet builds.</li>
+    <li><b>ARM32 is best effort.</b> Stock Windows RT blocks third-party installers, ships PowerShell 4.0 and lacks a modern report browser, so ARM32 is portable-only and may have reduced report usability.</li>
+    <li><b>Data source limits.</b> Per-app network throughput is unavailable on Windows, so the network card reports adapter totals and established connections. Installed-program sizes are uninstall-registry estimates. Wi-Fi signal is the Windows percentage for the first connected wireless interface, not a site survey.</li>
+    <li><b>Localized fallbacks.</b> Password-policy parsing falls back to English <code>net accounts</code> output when the ADSI provider is unavailable; on localized systems that fallback can degrade to Unknown.</li>
+    <li><b>Manual updates.</b> No background updater: download a newer setup and install it over the old version. Reports in Documents are preserved.</li>
+    <li><b>Strict OS support table.</b> Windows 10 22H2 is treated as unsupported unless covered by the vendor ESU programme; that finding can be consciously accepted.</li>
+  </ul>
+</div>
+
+<!-- ============ 13. ROADMAP + APPENDIX ============ -->
+<div class="sheet break">
+  <div class="pagehead"><span>SecLite 1.2.2</span><span>13 · Roadmap &amp; appendix</span></div>
+  <div class="eyebrow">What comes next</div>
+  <h2>Roadmap</h2>
+  <ul class="clean">
+    <li><b>Code signing.</b> Apply the CoryTech certificate, timestamp the setup, submit the unsigned hash to Microsoft's false-positive portal, and rebuild the site so the signed notice appears automatically.</li>
+    <li><b>Custom domain.</b> Attach a CoryTech domain to the Worker and keep the workers.dev address as an alternate.</li>
+    <li><b>Baseline diff mode (<code>-Baseline</code>).</b> Compare two machines or two points in time.</li>
+    <li><b>Client mode.</b> An HTML report variant with a partner logo and a one-page executive summary.</li>
+    <li><b>Fleet ingestion.</b> Optional upload of versioned JSON to a serverless endpoint for aggregate scores — opt-in only.</li>
+  </ul>
+
+  <h2 style="margin-top:8mm">Appendix A — Command reference</h2>
+  <table>
+    <thead><tr><th style="width:32%">Flag</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">-Open</td><td>Open the HTML report when the scan finishes.</td></tr>
+      <tr><td class="mono">-Live</td><td>Keep the one-second telemetry feed running after the scan.</td></tr>
+      <tr><td class="mono">-OutDir &lt;path&gt;</td><td>Write reports to a different folder.</td></tr>
+      <tr><td class="mono">-Quiet</td><td>Print only the score line and failing/warning items.</td></tr>
+      <tr><td class="mono">-Csv</td><td>Also write a CSV export.</td></tr>
+      <tr><td class="mono">-ConfigPath &lt;path&gt;</td><td>Load JSON policy overrides.</td></tr>
+      <tr><td class="mono">-MinimumScore &lt;n&gt;</td><td>Exit with code 2 when the score is below n.</td></tr>
+      <tr><td class="mono">-NoHtml / -NoJson / -NoRemediation</td><td>Skip an artefact.</td></tr>
+      <tr><td class="mono">-ListChecks</td><td>Print the 40-control catalogue.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="break" style="margin-top:6mm">Appendix B — Version facts</h2>
+  <table style="break-inside:avoid">
+    <tbody>
+      <tr><td style="width:34%"><b>Product version</b></td><td>1.2.2 (setup file version 1.2.2.0)</td></tr>
+      <tr><td><b>Release date</b></td><td>16 November 2026</td></tr>
+      <tr><td><b>Architectures</b></td><td>x64, x86, ARM64 (supported, installer available); ARM32 (best effort, portable only)</td></tr>
+      <tr><td><b>Runtime</b></td><td>Windows PowerShell 4.0 or newer; Windows 10 or 11</td></tr>
+      <tr><td><b>Publisher</b></td><td>CoryTech · © 2026 CoryTech. All rights reserved.</td></tr>
+      <tr><td><b>Price / licensing</b></td><td>Free to download and use under the bundled license; no account and no upsell.</td></tr>
+      <tr><td><b>Live site</b></td><td class="mono">https://seclite.mogoicollins.workers.dev</td></tr>
+      <tr><td><b>Source layout</b></td><td>Engine and launchers at the project root; release tooling under <code>release/</code>; generated site under <code>site/</code>; deployable set under <code>publish/</code>; verification evidence under <code>reports/</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top:8mm">
+    <b>Closing note.</b> SecLite 1.2.2 is a finished, verified, publicly reachable release. The only outstanding trust item is code signing; everything else — controls, reports, telemetry, per-architecture packages, the device-aware site, edge hosting and rollback — is in place and tested.
+  </div>
+
+  <div class="docmeta" style="margin-top:10mm">
+    <div><span>Prepared by</span><b>CoryTech</b></div>
+    <div><span>Report date</span><b>18 November 2026</b></div>
+    <div><span>Scope</span><b>SecLite 1.2.2 public release</b></div>
+  </div>
+  <div class="endmark">End of report · SecLite 1.2.2 · CoryTech</div>
+</div>
+
+</body>
+</html>

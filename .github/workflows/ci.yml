@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        working-directory: ./server
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate PowerShell syntax
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./SecLite.ps1 -ListChecks | Select-Object -First 1
+          Write-Host "SYNTAX OK"
+
+      - name: Run Pester tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pester = Get-Module -ListAvailable Pester | Select-Object -First 1
+          if (-not $pester) {
+            Install-PackageProvider -Name NuGet -Force -Scope CurrentUser
+            Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+            Install-Module Pester -RequiredVersion 3.4.0 -Force -AllowClobber -SkipPublisherCheck -Scope CurrentUser
+          }
+          Invoke-Pester -Script @{ Path = './tests/SecLite.Tests.ps1' }
+
+      - name: Run FastAPI server tests
+        working-directory: ./server
+        run: |
+          pytest tests/test_server.py -v

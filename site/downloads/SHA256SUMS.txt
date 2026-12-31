@@ -1,0 +1,5 @@
+7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21  SecLite-Setup-1.2.2.exe
+bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380  SecLite-1.2.2-x64-portable.zip
+e05bbbe684a4c60fe6528a65645009f37ef6423d70a4496693e6d65a2e4cd27b  SecLite-1.2.2-x86-portable.zip
+e9e45bd64ad7db14a18c7844ab5be7dd37d3c3e7f98128ac2cfee4676e8ac71c  SecLite-1.2.2-ARM64-portable.zip
+7222f79e2452d42d763d001c167c44e1b859e81ec42a4d68d74ed678ba1404e9  SecLite-1.2.2-ARM32-portable.zip

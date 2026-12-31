@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#efe6d3">
+<script>
+try{var t=localStorage.getItem('seclite-site-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}
+</script>
+<title>Page not found - SecLite</title>
+<link rel="icon" href="assets/seclite.ico">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#efe6d3;
+  --card:#fffdf8;
+  --ink:#241c13;
+  --text:#3d3224;
+  --muted:#6c5a43;
+  --line:#d8c6a4;
+  --accent:#0e7490;
+  --brand:#7a4b2a;
+  --brand2:#a9743b;
+  --shadow:0 30px 70px -46px rgba(66,44,16,.6),0 3px 10px rgba(66,44,16,.08);
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#14110e;
+  --card:#241e18;
+  --ink:#f6ecda;
+  --text:#ded2bd;
+  --muted:#b3a28a;
+  --line:#4a3c2c;
+  --accent:#5cc8dd;
+  --brand:#d8a469;
+  --brand2:#f0c48d;
+  --shadow:0 38px 90px -50px rgba(0,0,0,.9),0 3px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+  color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(1100px 600px at 12% -10%,rgba(255,255,255,.55),transparent 62%),
+    radial-gradient(900px 520px at 100% 0%,rgba(14,116,144,.09),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(90,65,30,.022) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(90,65,30,.016) 0 1px,transparent 1px 4px);
+}
+html[data-theme="dark"] body{
+  background-image:
+    radial-gradient(1100px 600px at 12% -10%,rgba(56,189,248,.08),transparent 62%),
+    radial-gradient(900px 520px at 100% 0%,rgba(169,116,59,.09),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.01) 0 1px,transparent 1px 4px);
+}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.card{
+  width:min(640px,100%);background:var(--card);border:1px solid var(--line);
+  border-radius:22px;padding:clamp(28px,5vw,48px);box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brand b{font-size:18px;letter-spacing:-.02em;color:var(--ink)}
+.brand span{display:block;margin-top:2px;font:700 9px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.code{
+  margin:0 0 6px;font:800 clamp(64px,12vw,104px)/.9 var(--mono);
+  letter-spacing:-.06em;color:var(--ink);
+}
+.code em{font-style:normal;color:var(--accent)}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;
+  font:700 11px/1.2 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--brand);
+}
+.eyebrow:before{content:"";width:26px;height:1px;background:var(--brand2)}
+h1{margin:0 0 10px;font-size:clamp(22px,3.4vw,30px);line-height:1.15;letter-spacing:-.03em;color:var(--ink)}
+p{margin:0 0 24px;color:var(--muted);max-width:46ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;
+  border-radius:10px;border:1px solid var(--line);font-weight:700;text-decoration:none;
+  color:var(--ink);background:transparent;transition:border-color .15s,color .15s,background-color .15s;
+}
+.btn:hover{border-color:var(--brand2);color:var(--brand)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+.foot{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <img src="assets/seclite-icon.png" alt="">
+    <div><b>SecLite</b><span>By CoryTech</span></div>
+  </div>
+  <p class="eyebrow">PAGE NOT FOUND</p>
+  <p class="code">4<em>0</em>4</p>
+  <h1>That path is not part of SecLite.</h1>
+  <p>The link may be stale, or the address was typed slightly differently. The downloads and documentation are all on the main page.</p>
+  <div class="actions">
+    <a class="btn primary" href="/">Back to SecLite</a>
+    <a class="btn" href="/#download">Go to downloads</a>
+    <a class="btn" href="/#faq">Read the FAQ</a>
+  </div>
+  <p class="foot">SecLite 1.2.2 &middot; Free for Windows 10 and 11 on x64, x86, and ARM64.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "minFreeDiskPercent": 15,
+  "minFreeMemoryPercent": 20,
+  "lockoutThreshold": 10,
+  "minPasswordLength": 12,
+  "startupItemLimit": 6,
+  "firmwareMaxAgeYears": 5,
+  "fullScanMaxAgeDays": 90,
+  "acceptedFindings": []
+}

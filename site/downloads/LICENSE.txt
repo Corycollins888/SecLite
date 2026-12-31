@@ -1,0 +1,20 @@
+SecLite
+Copyright (c) 2026 CoryTech. All rights reserved.
+
+SecLite is free to download and use for personal and internal business purposes.
+No account, subscription, or payment is required.
+
+You may not sell, rent, sublicense, or redistribute modified copies of SecLite
+without written permission from CoryTech. You may share the original, unmodified
+installer or package in its complete form.
+
+SecLite is provided "as is", without warranty of any kind, express or implied,
+including but not limited to the warranties of merchantability, fitness for a
+particular purpose, and non-infringement. In no event shall CoryTech be liable for
+any claim, damages, or other liability arising from the use of this software.
+
+SecLite reports are informational. They grade local configuration and are not a
+substitute for a vulnerability scan, penetration test, or professional security
+assessment.
+
+CoryTech

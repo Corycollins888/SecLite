@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SecLite is a free, read-only Windows security baseline auditor for x64, x86, ARM64, and ARM32 portable Windows devices. 40 checks, a live device dashboard, and a local case-file report. No account, no telemetry, no uploads.">
+<meta name="author" content="CoryTech">
+<meta name="copyright" content="Copyright (c) 2026 CoryTech. All rights reserved.">
+<meta name="theme-color" content="#efe6d3">
+<script>
+try{var t=localStorage.getItem('seclite-site-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}
+</script>
+<title>SecLite - Free Windows security baseline auditor</title>
+<link rel="icon" href="assets/seclite.ico">
+<noscript><style>.reveal{opacity:1;transform:none}#theme{display:none}</style></noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SecLite",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "1.2.2",
+  "description": "Free, read-only Windows security baseline auditor with 40 checks, a live device dashboard, and a local HTML case-file report.",
+  "isAccessibleForFree": true,
+  "publisher": { "@type": "Organization", "name": "CoryTech" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#efe6d3;
+  --paper2:#e7dbc4;
+  --app:#fbf7ee;
+  --card:#fffdf8;
+  --card2:#f7f0e1;
+  --ink:#241c13;
+  --text:#3d3224;
+  --muted:#6c5a43;
+  --dim:#88755b;
+  --line:#d8c6a4;
+  --line2:#c4ad82;
+  --accent:#0e7490;
+  --accent2:#38bdf8;
+  --privacy-bg:#083344;
+  --privacy-bg2:#0a3f54;
+  --privacy-glow:rgba(56,189,248,.18);
+  --privacy-line:rgba(92,200,221,.23);
+  --privacy-card:rgba(255,255,255,.035);
+  --privacy-card-hover:rgba(255,255,255,.09);
+  --privacy-title:#f4fcff;
+  --privacy-text:#b9d9e3;
+  --privacy-muted:#a9cbd6;
+  --brand:#7a4b2a;
+  --brand2:#a9743b;
+  --safe:#2f7a4f;
+  --watch:#96700a;
+  --act:#b45309;
+  --crit:#a32a22;
+  --shadow:0 30px 70px -46px rgba(66,44,16,.6),0 3px 10px rgba(66,44,16,.08);
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#14110e;
+  --paper2:#1b1712;
+  --app:#1d1813;
+  --card:#241e18;
+  --card2:#2c251d;
+  --ink:#f6ecda;
+  --text:#ded2bd;
+  --muted:#b3a28a;
+  --dim:#8f7e67;
+  --line:#4a3c2c;
+  --line2:#64513a;
+  --accent:#5cc8dd;
+  --accent2:#38bdf8;
+  --privacy-bg:#0a1d26;
+  --privacy-bg2:#0c2632;
+  --privacy-glow:rgba(56,189,248,.13);
+  --privacy-line:rgba(92,200,221,.2);
+  --privacy-card:rgba(255,255,255,.04);
+  --privacy-card-hover:rgba(255,255,255,.09);
+  --privacy-title:#e9f9ff;
+  --privacy-text:#a8c7d3;
+  --privacy-muted:#94b6c2;
+  --brand:#d8a469;
+  --brand2:#f0c48d;
+  --safe:#74c49a;
+  --watch:#d8b04b;
+  --act:#f0a35e;
+  --crit:#f08a82;
+  --shadow:0 38px 90px -50px rgba(0,0,0,.9),0 3px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--text);
+  font:15px/1.6 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(1100px 600px at 12% -10%,rgba(255,255,255,.55),transparent 62%),
+    radial-gradient(900px 520px at 100% 0%,rgba(14,116,144,.09),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(90,65,30,.022) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(90,65,30,.016) 0 1px,transparent 1px 4px);
+}
+html[data-theme="dark"] body{
+  background-image:
+    radial-gradient(1100px 600px at 12% -10%,rgba(56,189,248,.08),transparent 62%),
+    radial-gradient(900px 520px at 100% 0%,rgba(169,116,59,.09),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.01) 0 1px,transparent 1px 4px);
+}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--brand)}
+button{font:inherit}
+img{max-width:100%}
+::selection{background:rgba(56,189,248,.28);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:8px;font-weight:700}
+.skip:focus{top:12px}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;
+  font:700 11px/1.2 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--brand)
+}
+.eyebrow:before{content:"";width:26px;height:1px;background:var(--brand2)}
+.overline{font:700 10px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3,p{margin-top:0}
+h1{
+  margin-bottom:20px;font-size:clamp(42px,5.2vw,76px);line-height:.98;letter-spacing:-.045em;
+  color:var(--ink);font-weight:800;text-wrap:balance
+}
+h1 em{font-style:normal;color:var(--accent);position:relative;isolation:isolate;white-space:nowrap}
+h1 em:after{content:"";position:absolute;left:0;right:0;bottom:5px;height:9px;z-index:-1;background:linear-gradient(90deg,rgba(56,189,248,.35),rgba(56,189,248,.05));border-radius:3px}
+h2{margin-bottom:14px;font-size:clamp(28px,3.2vw,44px);line-height:1.08;letter-spacing:-.035em;color:var(--ink);font-weight:760;text-wrap:balance}
+h3{margin-bottom:8px;font-size:18px;line-height:1.25;color:var(--ink);letter-spacing:-.01em}
+p{margin-bottom:16px}
+.lead{font-size:18px;line-height:1.65;max-width:620px;color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+
+.topbar{position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(196,173,130,.55);background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px)}
+.topbar-inner{display:flex;align-items:center;gap:28px;height:74px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:20px}
+.brand img{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);box-shadow:0 5px 14px -8px rgba(36,28,19,.6);background:#0b1b24}
+.brand small{display:block;font:600 9px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.topnav{display:flex;gap:4px;margin-left:auto}
+.topnav a{padding:8px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600}
+.topnav a:hover{background:var(--card2);color:var(--ink)}
+.top-actions{display:flex;align-items:center;gap:9px}
+.iconbtn{
+  width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;
+  background:var(--card);color:var(--muted);cursor:pointer;transition:transform .18s,border-color .18s,color .18s,box-shadow .18s
+}
+.iconbtn:hover{transform:translateY(-1px);border-color:var(--line2);color:var(--ink);box-shadow:0 8px 18px -12px rgba(36,28,19,.5)}
+.iconbtn svg{width:17px;height:17px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 19px;
+  border:1px solid transparent;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;
+  letter-spacing:.005em;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{
+  background:linear-gradient(180deg,#0f7d99,#0b6079);color:#f2fdff;border-color:#08546a;
+  box-shadow:0 14px 28px -16px rgba(8,84,106,.8),inset 0 1px 0 rgba(255,255,255,.18)
+}
+.btn-primary:hover{box-shadow:0 18px 36px -16px rgba(8,84,106,.85),inset 0 1px 0 rgba(255,255,255,.22);color:#fff}
+.btn-secondary{background:var(--card);border-color:var(--line2);color:var(--ink);box-shadow:0 8px 20px -18px rgba(36,28,19,.6)}
+.btn-secondary:hover{border-color:var(--brand2);background:var(--card2)}
+.btn svg{width:17px;height:17px;flex:0 0 auto}
+.btn-sm{min-height:38px;padding:0 14px;font-size:13px}
+
+.hero{position:relative;padding:72px 0 46px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(400px,.94fr);gap:58px;align-items:center}
+.hero .lead{max-width:590px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin:28px 0 16px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:20px}
+.hero-meta b{color:var(--ink);font-weight:700}
+.dot{width:4px;height:4px;border-radius:50%;background:var(--line2);display:inline-block;vertical-align:middle;margin:0 6px}
+.freebadges{display:flex;flex-wrap:wrap;gap:7px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:999px;background:color-mix(in srgb,var(--card) 78%,transparent);
+  font:600 11.5px/1 var(--sans);color:var(--muted)
+}
+.pill svg{width:13px;height:13px;color:var(--safe)}
+.pill.accent svg{color:var(--accent)}
+.pill.warm svg{color:var(--brand2)}
+
+.casefile{
+  position:relative;background:linear-gradient(180deg,var(--card),var(--card2));
+  border:1px solid var(--line2);border-top:3px solid var(--brand2);border-radius:14px;
+  box-shadow:var(--shadow);padding:18px 18px 16px;overflow:hidden
+}
+.casefile:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 240px at 100% 0%,rgba(56,189,248,.12),transparent 65%);
+}
+.case-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);position:relative}
+.case-top span{font:700 9.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.case-top b{font:700 9.5px/1.2 var(--mono);letter-spacing:.1em;color:var(--brand)}
+.case-hero{display:grid;grid-template-columns:108px minmax(0,1fr);gap:18px;align-items:center;padding:20px 0 18px;position:relative}
+.seal{
+  width:100px;height:100px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:
+    radial-gradient(circle at 35% 28%,rgba(255,255,255,.35),transparent 42%),
+    conic-gradient(from 12deg,#8a5e1c,#d6a448,#7a4b2a,#c8953f,#8a5e1c);
+  color:#fff8e8;border:1px solid #5f3f15;
+  box-shadow:0 10px 22px -14px rgba(95,63,21,.8),inset 0 0 0 4px rgba(255,248,232,.18);
+  transform:rotate(-4deg)
+}
+.seal span{display:block;font:800 30px/1 var(--sans);letter-spacing:-.04em;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.seal small{display:block;font:800 8px/1 var(--mono);letter-spacing:.17em;margin-top:5px;opacity:.9}
+.case-hero h3{font-size:20px;margin-bottom:5px}
+.case-hero p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;position:relative}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;border:1px solid var(--line);font:600 10px/1 var(--sans);color:var(--muted);background:var(--card)}
+.chip i{width:5px;height:5px;border-radius:50%;background:var(--dim);display:block}
+.chip.crit{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 35%,var(--line))}
+.chip.crit i{background:var(--crit)}
+.chip.act{color:var(--act);border-color:color-mix(in srgb,var(--act) 35%,var(--line))}
+.chip.act i{background:var(--act)}
+.chip.safe{color:var(--safe);border-color:color-mix(in srgb,var(--safe) 32%,var(--line))}
+.chip.safe i{background:var(--safe)}
+.ledger{display:grid;gap:5px;position:relative}
+.ledger-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--card) 72%,transparent)}
+.ledger-row span{font-size:11.5px;font-weight:650;color:var(--text)}
+.marks{display:flex;gap:3px}
+.mark{width:17px;height:17px;border-radius:4px;display:grid;place-items:center;font:700 7px/1 var(--mono);border:1px solid transparent}
+.mark.f{background:#a32a22;color:#fff;border-color:#7d1d18}
+.mark.p{background:linear-gradient(135deg,#c07a13 0 68%,#f1dfb8 68%);color:#fff;border-color:#a7650d}
+.mark.ok{background:#dcebdc;color:#2f6b46;border-color:#a9c4ae}
+.mark.u{background:repeating-linear-gradient(135deg,var(--card2) 0 3px,var(--line) 3px 4px);color:var(--muted);border-color:var(--line2)}
+.case-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:11px;border-top:1px dashed var(--line);font:700 8.5px/1.2 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);position:relative}
+.case-foot b{color:var(--crit)}
+
+.trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card2) 55%,transparent)}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+.trust-cell{background:var(--paper);padding:22px 22px 20px}
+.trust-cell b{display:block;font-size:25px;line-height:1;color:var(--ink);letter-spacing:-.03em;margin-bottom:6px}
+.trust-cell span{font:600 11px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+
+section{scroll-margin-top:90px}
+.section{padding:82px 0}
+.section-head{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:end;margin-bottom:34px}
+.section-head p{max-width:520px;margin:0;color:var(--muted)}
+.section-head .eyebrow{margin-bottom:10px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature{
+  position:relative;padding:24px 22px 22px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  box-shadow:0 10px 26px -24px rgba(36,28,19,.5);transition:transform .2s,box-shadow .2s,border-color .2s
+}
+.feature:after{
+  content:"";position:absolute;inset:-1px;border-radius:12px;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 20px 44px -26px rgba(14,116,144,.5);
+  transition:opacity .2s
+}
+.feature:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
+.feature:hover:after{opacity:1}
+.feature-icon{
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;margin-bottom:16px;
+  background:color-mix(in srgb,var(--accent) 10%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 23%,var(--line));color:var(--accent)
+}
+.feature-icon svg{width:19px;height:19px}
+.feature p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6}
+
+.checks{background:color-mix(in srgb,var(--card2) 46%,transparent);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.check-card{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:18px 18px 16px}
+.check-card header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.check-card h3{font-size:14.5px;margin:0}
+.check-card header b{font:700 9px/1 var(--mono);color:var(--brand);background:color-mix(in srgb,var(--brand2) 12%,var(--card));border:1px solid color-mix(in srgb,var(--brand2) 30%,var(--line));padding:4px 6px;border-radius:5px}
+.check-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.55}
+.check-card .bar{height:3px;background:var(--card2);border-radius:2px;margin:13px 0 0;overflow:hidden}
+.check-card .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--accent2));border-radius:2px}
+
+.report-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.report-copy ul{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
+.report-copy li{display:grid;grid-template-columns:22px 1fr;gap:10px;color:var(--muted);font-size:14px}
+.report-copy li svg{width:18px;height:18px;color:var(--safe);margin-top:2px}
+.report-copy li b{color:var(--ink)}
+.report-panel{
+  border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:12px;background:var(--card);
+  box-shadow:var(--shadow);padding:20px 20px 18px
+}
+.report-panel .panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.report-panel .panel-head span{font:700 9px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.report-panel .panel-head b{font:700 9px/1.2 var(--mono);letter-spacing:.1em;color:var(--accent)}
+.finding{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.finding:last-child{border-bottom:0}
+.finding .id{font:700 9px/1 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:4px 5px}
+.finding b{display:block;font-size:12.5px;color:var(--ink)}
+.finding small{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
+.sev{font:700 8.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:4px;border:1px solid}
+.sev.critical{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 35%,var(--line));background:color-mix(in srgb,var(--crit) 7%,var(--card))}
+.sev.high{color:var(--act);border-color:color-mix(in srgb,var(--act) 35%,var(--line));background:color-mix(in srgb,var(--act) 7%,var(--card))}
+.sev.medium{color:var(--watch);border-color:color-mix(in srgb,var(--watch) 35%,var(--line));background:color-mix(in srgb,var(--watch) 7%,var(--card))}
+.sev.low{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+
+.preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.shot{
+  display:flex;flex-direction:column;overflow:hidden;text-decoration:none;
+  border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);
+  transition:transform .18s ease,border-color .18s ease
+}
+.shot.wide{grid-column:1/-1}
+.shot:hover{transform:translateY(-3px);border-color:var(--line2)}
+.shot img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:var(--paper2)}
+.shot-cap{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 16px}
+.shot-cap b{display:block;color:var(--ink);font-size:13.5px}
+.shot-cap small{display:block;color:var(--muted);font-size:11.5px;line-height:1.5;margin-top:2px}
+.shot-open{
+  flex:0 0 auto;font:700 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));
+  border-radius:6px;padding:7px 9px;transition:background .18s,color .18s
+}
+.shot:hover .shot-open{background:var(--accent);color:#fff}
+
+.privacy{background:linear-gradient(160deg,var(--privacy-bg),var(--privacy-bg2));color:var(--privacy-text);border-top:1px solid var(--privacy-line);border-bottom:1px solid var(--privacy-line);position:relative;overflow:hidden}
+.privacy:before{content:"";position:absolute;inset:0;background:radial-gradient(700px 320px at 85% 0%,var(--privacy-glow),transparent 65%),radial-gradient(520px 260px at 8% 100%,var(--privacy-glow),transparent 70%);pointer-events:none}
+.privacy .wrap{position:relative}
+.privacy-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:54px;align-items:start}
+.privacy .eyebrow{color:var(--accent2)}
+.privacy .eyebrow:before{background:var(--accent2)}
+.privacy h2{color:var(--privacy-title);text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.privacy p{color:var(--privacy-text)}
+.privacy-list{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.privacy-item{padding:16px 16px 15px;border:1px solid var(--privacy-line);border-radius:10px;background:var(--privacy-card);transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.privacy-item svg{width:18px;height:18px;color:var(--accent2);margin-bottom:9px;transition:color .18s ease,transform .18s ease}
+.privacy-item b{display:block;color:var(--privacy-title);font-size:13px;margin-bottom:4px}
+.privacy-item > span{display:block;color:var(--privacy-muted);font-size:11.5px;line-height:1.5}
+.privacy-item .mono{display:inline;font-size:10.5px;color:var(--privacy-title);background:rgba(255,255,255,.07);border:1px solid var(--privacy-line);border-radius:4px;padding:1px 4px;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){
+  .privacy-item:hover{background:var(--privacy-card-hover);border-color:color-mix(in srgb,var(--accent2) 65%,transparent);transform:translateY(-3px);box-shadow:0 18px 34px -24px rgba(0,0,0,.9)}
+  .privacy-item:hover svg{color:#bdeeff;transform:scale(1.08)}
+}
+
+.install-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.step{position:relative;padding:20px 18px 18px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
+.step b.num{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:7px;background:var(--ink);color:var(--paper);font:700 11px/1 var(--mono);margin-bottom:14px}
+.step h3{font-size:14px;margin-bottom:5px}
+.step p{margin:0;font-size:12px;color:var(--muted);line-height:1.55}
+.notice{
+  display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:15px 16px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card2);font-size:12.5px;color:var(--muted)
+}
+.notice svg{width:18px;height:18px;margin-top:1px}
+.notice.ok{border-color:color-mix(in srgb,var(--safe) 35%,var(--line));background:color-mix(in srgb,var(--safe) 7%,var(--card))}
+.notice.ok svg{color:var(--safe)}
+.notice.warn{border-color:color-mix(in srgb,var(--watch) 35%,var(--line));background:color-mix(in srgb,var(--watch) 7%,var(--card))}
+.notice.warn svg{color:var(--watch)}
+.notice b{color:var(--ink)}
+
+.download{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--card2) 60%,transparent));border-top:1px solid var(--line)}
+.chooser{border:1px solid var(--line2);border-radius:15px;background:linear-gradient(180deg,color-mix(in srgb,var(--card2) 45%,var(--card)),var(--card));padding:20px;box-shadow:0 18px 42px -36px rgba(36,28,19,.65)}
+.chooser-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.chooser-title{margin:0;font:700 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.chooser-note{margin:5px 0 0;font:500 12.5px/1.55 var(--sans);color:var(--muted)}
+.arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.arch-btn{position:relative;text-align:left;font:inherit;color:var(--text);cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:12px 12px 11px;transition:border-color .15s,box-shadow .15s,background .15s}
+.arch-btn:hover{border-color:var(--line2)}
+.arch-btn.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.arch-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.arch-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.arch-top b{font:800 14px/1 var(--mono);letter-spacing:.02em;color:var(--ink)}
+.arch-pick{font:700 7.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--card));padding:4px 5px;border-radius:4px;white-space:nowrap}
+.arch-name{display:block;margin-top:7px;font:600 11px/1.35 var(--sans);color:var(--text)}
+.arch-note{display:block;margin-top:2px;font:500 10px/1.35 var(--sans);color:var(--dim)}
+.pick-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:16px}
+.download-card{border:1px solid var(--line2);border-radius:13px;background:var(--card);padding:24px;box-shadow:0 18px 42px -36px rgba(36,28,19,.65)}
+.download-card.primary{border-top:3px solid var(--accent)}
+.download-card header{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px}
+.download-card h3{font-size:20px;margin:0}
+.download-card p{font-size:13px;color:var(--muted);margin-bottom:18px}
+.download-card .btn{width:100%}
+.badge-soft{font:700 8.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);background:var(--card2);padding:5px 7px;border-radius:4px;white-space:nowrap}
+.arm-note{border-top:3px solid var(--muted)}
+.arm-note .arm-detail{font:500 12px/1.6 var(--sans);color:var(--muted);margin:0}
+.download-card[hidden],.arm-note[hidden]{display:none}
+.recommended{font:700 8.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--card));padding:5px 7px;border-radius:4px;white-space:nowrap}
+.filemeta{display:flex;flex-wrap:wrap;gap:7px 14px;margin:14px 0 0;font:600 11px/1.4 var(--mono);color:var(--dim)}
+.hashbox{margin-top:15px;padding:10px 11px;border:1px dashed var(--line);border-radius:7px;background:var(--card2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.hashbox code{display:block;font:500 10px/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.copy{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:5px;padding:5px 7px;font:700 9px/1 var(--mono);letter-spacing:.08em;cursor:pointer}
+.copy:hover{color:var(--ink);border-color:var(--line2)}
+.copy.done{color:var(--safe);border-color:color-mix(in srgb,var(--safe) 45%,var(--line))}
+.req{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.req span{font:600 11px/1.2 var(--mono);color:var(--muted);border:1px solid var(--line);background:var(--card);padding:7px 9px;border-radius:6px}
+.req span b{color:var(--ink)}
+.download-foot{font:600 11px/1.5 var(--mono);color:var(--dim);margin:14px 0 0}
+.download-foot a{color:var(--accent)}
+
+.release{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--paper2) 35%,transparent));border-top:1px solid var(--line)}
+.release-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:stretch}
+.release-copy{padding:8px 0}
+.release-list{list-style:none;margin:22px 0 0;padding:0}
+.release-list li{padding:15px 0;border-top:1px solid var(--line);display:grid;gap:4px}
+.release-list li:first-child{border-top:0;padding-top:0}
+.release-list b{font-size:14px;color:var(--ink)}
+.release-list span{font-size:12.5px;line-height:1.6;color:var(--muted)}
+.verify-card{border:1px solid var(--line2);border-radius:13px;background:var(--card);padding:24px;box-shadow:0 18px 42px -36px rgba(36,28,19,.65)}
+.verify-card h3{font-size:20px;margin:0 0 8px}
+.verify-card p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 14px}
+.verify-card .hashbox{margin-top:0}
+.verify-card .hashbox code{white-space:pre-wrap;overflow-wrap:anywhere}
+.verify-card .small{font-size:11.5px;color:var(--dim);margin:14px 0 0}
+.verify-card .small a{color:var(--accent)}
+.verify-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.verify-actions .btn{flex:1;min-width:150px}
+
+.faq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:48px;align-items:start}
+.faq-list{display:grid;gap:8px}
+details{border:1px solid var(--line);border-radius:9px;background:var(--card);overflow:hidden}
+details[open]{border-color:var(--line2);background:var(--card)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;font-weight:650;color:var(--ink);font-size:13.5px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:400 18px/1 var(--mono);color:var(--muted);transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg);color:var(--accent)}
+details p{margin:0;padding:0 16px 16px;color:var(--muted);font-size:12.5px;line-height:1.65;max-width:680px}
+
+footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix(in srgb,var(--paper2) 60%,transparent)}
+.footer-inner{display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
+.footer-brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:750}
+.footer-brand img{width:30px;height:30px;border-radius:8px;background:#0b1b24;border:1px solid var(--line2)}
+.footer-brand small{display:block;font:600 9px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap;font-size:12px}
+.footer-links a{color:var(--muted);text-decoration:none}
+.footer-links a:hover{color:var(--ink)}
+.footer-copy{font-size:11px;color:var(--dim);margin-top:18px}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+@media (max-width:1060px){
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .casefile{max-width:560px}
+  .feature-grid,.check-grid{grid-template-columns:1fr 1fr}
+  .install-grid{grid-template-columns:1fr 1fr}
+  .section-head,.report-grid,.privacy-grid,.faq,.release-grid{grid-template-columns:1fr;gap:22px}
+  .arch-grid{grid-template-columns:1fr 1fr}
+  .pick-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .wrap{width:min(100% - 30px,1180px)}
+  .topnav{display:none}
+  .topbar-inner{height:66px}
+  .hero{padding-top:48px}
+  .section{padding-top:60px;padding-bottom:60px}
+  .trust-grid{grid-template-columns:1fr 1fr}
+  .feature-grid,.check-grid,.install-grid{grid-template-columns:1fr}
+  .privacy-list{grid-template-columns:1fr}
+  .preview-grid{grid-template-columns:1fr}
+  .shot.wide{grid-column:auto}
+  .case-hero{grid-template-columns:1fr;justify-items:start}
+  .seal{width:86px;height:86px}
+  h1{font-size:clamp(38px,11vw,60px)}
+  .hero-actions .btn{width:100%}
+  .chooser{padding:14px}
+  .arch-btn{padding:10px}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="SecLite home">
+      <img src="assets/seclite-icon.png" alt="">
+      <span>SecLite<small>by CoryTech</small></span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#why">Why SecLite</a>
+      <a href="#checks">What it checks</a>
+      <a href="#preview">Preview</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="top-actions">
+      <button class="iconbtn" id="theme" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="#download">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Free for Windows desktops and laptops &middot; four architecture builds</p>
+        <h1>See what your PC is <em>really</em> exposed to.</h1>
+        <p class="lead">SecLite reads 40 security controls from Windows, scores the machine, and builds a local case-file report you can actually understand. No account. No cloud. Nothing changed without your say-so.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="hero-download" href="downloads/SecLite-Setup-1.2.2.exe" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-secondary" href="#download">Choose another build</a>
+        </div>
+        <div class="hero-meta">
+          <span>v1.2.2</span><span class="dot"></span>
+          <span>Built 2026-11-16</span><span class="dot"></span>
+          <span><b>571 KB</b> installer</span><span class="dot"></span>
+          <span>Windows 10 &amp; 11</span><span class="dot"></span>
+          <span>x64 / x86 / ARM64 / ARM32</span>
+        </div>
+        <div class="freebadges">
+          <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>Free to use</span>
+          <span class="pill accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/></svg>Read-only scan</span>
+          <span class="pill warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2Z"/><path d="M20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/></svg>No telemetry</span>
+          <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>ARM64 ready</span>
+        </div>
+      </div>
+
+      <div class="casefile" aria-label="Illustrative SecLite report">
+        <div class="case-top"><span>CoryTech field audit</span><b>Case 7C2CDEF1</b></div>
+        <div class="case-hero">
+          <div class="seal" aria-hidden="true"><div><span>82</span><small>GOOD</small></div></div>
+          <div>
+            <p class="overline">Baseline security report</p>
+            <h3>Meaningful gaps, made visible.</h3>
+            <p>40 controls checked locally. A handful need attention; the rest are holding.</p>
+          </div>
+        </div>
+        <div class="chips">
+          <span class="chip crit"><i></i>3 failing</span>
+          <span class="chip act"><i></i>7 partial</span>
+          <span class="chip safe"><i></i>28 passing</span>
+          <span class="chip"><i></i>2 unknown</span>
+        </div>
+        <div class="ledger">
+          <div class="ledger-row"><span>OS &amp; Patching</span><div class="marks"><i class="mark ok">01</i><i class="mark ok">02</i><i class="mark p">03</i><i class="mark ok">04</i></div></div>
+          <div class="ledger-row"><span>Accounts &amp; Logon</span><div class="marks"><i class="mark ok">01</i><i class="mark f">02</i><i class="mark ok">03</i><i class="mark p">04</i></div></div>
+          <div class="ledger-row"><span>Malware Protection</span><div class="marks"><i class="mark ok">01</i><i class="mark ok">02</i><i class="mark ok">03</i><i class="mark p">04</i></div></div>
+          <div class="ledger-row"><span>Network Exposure</span><div class="marks"><i class="mark ok">01</i><i class="mark f">02</i><i class="mark ok">03</i><i class="mark u">04</i></div></div>
+        </div>
+        <div class="case-foot"><span>Read-only examination</span><b>95% coverage</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="trust" aria-label="SecLite at a glance">
+    <div class="wrap trust-grid">
+      <div class="trust-cell"><b>40</b><span>security controls</span></div>
+      <div class="trust-cell"><b>6</b><span>risk categories</span></div>
+      <div class="trust-cell"><b>0</b><span>network calls</span></div>
+      <div class="trust-cell"><b>100%</b><span>local evidence</span></div>
+    </div>
+  </div>
+
+  <section class="section" id="why">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Why SecLite</p><h2>A quick audit should not be a black box.</h2></div>
+        <p>Most free checkers either hide the evidence or ask for an account. SecLite shows every control, explains why it matters, and keeps the report on your machine.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Read-only by design</h3>
+          <p>It collects and grades; it never changes a setting. Mutating actions live only in the generated remediation script, behind an explicit <span class="mono">-Apply</span> flag.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+          <h3>A report you can hand over</h3>
+          <p>A self-contained HTML case file with a wax-seal verdict, a 40-mark control ledger, an exposure chain, and evidence cards. It opens offline and prints cleanly.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h4l3-8 4 12 3-7h4"/></svg></div>
+          <h3>Live device telemetry</h3>
+          <p>Open the live feed and watch CPU, memory, network, storage, and Wi-Fi signal update every second, even while the report page is closed.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+          <h3>Fast enough to repeat</h3>
+          <p>A scan takes roughly 25 seconds. The dashboard snapshot adds about 10. Run it after a change to confirm the score moved.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+          <h3>No hidden unknowns</h3>
+          <p>Every control is always reported. If a data source is unavailable, it shows <b>Unknown</b> instead of quietly disappearing from the score.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></div>
+          <h3>Free, without an account</h3>
+          <p>No email, no trial timer, no feature gate. Download it, run it, keep the report. The same package works on a home PC or a work laptop.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section checks" id="checks">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">The control set</p><h2>Forty checks across six categories.</h2></div>
+        <p>Each control has a severity, an evidence line, a plain-English explanation, and a fix command. Failures are weighted, and a partial pass earns half credit.</p>
+      </div>
+      <div class="check-grid">
+        <article class="check-card reveal"><header><h3>OS &amp; Patching</h3><b>04</b></header><p>Support status, patch recency, pending reboot, and firmware age.</p><div class="bar"><i style="width:10%"></i></div></article>
+        <article class="check-card reveal"><header><h3>Accounts &amp; Logon</h3><b>07</b></header><p>Guest and built-in admin, lockout, password length, autologon, passwordless accounts, admin group size.</p><div class="bar"><i style="width:18%"></i></div></article>
+        <article class="check-card reveal"><header><h3>Malware Protection</h3><b>09</b></header><p>Real-time and tamper protection, signatures, scan history, PUA blocking, cloud level, ASR, exclusions.</p><div class="bar"><i style="width:23%"></i></div></article>
+        <article class="check-card reveal"><header><h3>Network Exposure</h3><b>08</b></header><p>Firewall profiles, RDP, SMBv1, signing, encryption, risky listening ports, media sharing, LLMNR.</p><div class="bar"><i style="width:20%"></i></div></article>
+        <article class="check-card reveal"><header><h3>System Hardening</h3><b>10</b></header><p>UAC, Secure Boot, VBS/HVCI, disk encryption, TPM, NTLMv1, service paths, PowerShell logging, SmartScreen, startup items.</p><div class="bar"><i style="width:25%"></i></div></article>
+        <article class="check-card reveal"><header><h3>Capacity</h3><b>02</b></header><p>Free disk space and memory headroom, so the machine has room to work.</p><div class="bar"><i style="width:5%"></i></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="report">
+    <div class="wrap report-grid">
+      <div class="report-copy reveal">
+        <p class="eyebrow">The case file</p>
+        <h2>Not another wall of green ticks.</h2>
+        <p>The report is framed like a field examination: a score stamped into a wax seal, all 40 controls in one ledger, and a short chain showing which stages a failure would weaken.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span><b>Jump to evidence.</b> Click a ledger mark or exposure link to filter the findings and scroll to the control.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span><b>Colour with meaning.</b> Green is safe, amber is watch, orange is act-now, red is critical, and dotted grey is unknown.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span><b>Read it offline.</b> The HTML is self-contained, with the CoryTech icon embedded. No fonts, scripts, or images are fetched.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span><b>Fix what you choose.</b> The optional remediation script is dry-run by default and skips advisory-only findings.</span></li>
+        </ul>
+      </div>
+      <div class="report-panel reveal" aria-label="Example finding cards">
+        <div class="panel-head"><span>Findings · evidence first</span><b>04 selected</b></div>
+        <div class="finding"><span class="id">OS-002</span><div><b>Security updates current</b><small>Patch level is behind the current baseline.</small></div><span class="sev high">High</span></div>
+        <div class="finding"><span class="id">ACC-003</span><div><b>Account lockout configured</b><small>No lockout threshold is set for local accounts.</small></div><span class="sev high">High</span></div>
+        <div class="finding"><span class="id">NET-002</span><div><b>Remote Desktop disabled</b><small>RDP is listening on this workstation.</small></div><span class="sev high">High</span></div>
+        <div class="finding"><span class="id">HRD-004</span><div><b>System drive encrypted</b><small>Encryption state could not be read without elevation.</small></div><span class="sev medium">Medium</span></div>
+        <div class="finding"><span class="id">HRD-009</span><div><b>SmartScreen enabled</b><small>SmartScreen is set to warn instead of block.</small></div><span class="sev low">Low</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section preview" id="preview">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Screenshots</p><h2>Look before you install.</h2></div>
+        <p>Real captures from a scan on a Windows 10 workstation. Host and account labels are placeholders; the layout and findings are exactly what the report renders.</p>
+      </div>
+      <div class="preview-grid">
+        <a class="shot wide reveal" href="assets/screenshots/report-overview.png" target="_blank" rel="noopener">
+          <img src="assets/screenshots/report-overview.png" alt="SecLite report overview showing an at-risk verdict, the score seal at 63 out of 100, severity counts, and all 40 controls in the ledger" width="1440" height="900" loading="lazy" decoding="async">
+          <span class="shot-cap"><span><b>Overview</b><small>Verdict seal, weighted score, and every mark in one control ledger.</small></span><span class="shot-open">Open</span></span>
+        </a>
+        <a class="shot reveal" href="assets/screenshots/report-ledger.png" target="_blank" rel="noopener">
+          <img src="assets/screenshots/report-ledger.png" alt="Control ledger with pass, partial, fail, and unknown marks grouped by category, followed by the exposure chain" width="1440" height="900" loading="lazy" decoding="async">
+          <span class="shot-cap"><span><b>Control ledger</b><small>Forty marks by category, then the exposure chain they feed.</small></span><span class="shot-open">Open</span></span>
+        </a>
+        <a class="shot reveal" href="assets/screenshots/report-findings.png" target="_blank" rel="noopener">
+          <img src="assets/screenshots/report-findings.png" alt="Findings list with critical and high severity cards, the evidence line, an explanation, and a copyable fix command" width="1440" height="900" loading="lazy" decoding="async">
+          <span class="shot-cap"><span><b>Findings</b><small>Severity, evidence, and a copyable fix for each gap.</small></span><span class="shot-open">Open</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section privacy" id="privacy">
+    <div class="wrap privacy-grid">
+      <div class="reveal">
+        <p class="eyebrow">Privacy</p>
+        <h2>Your data never leaves this PC.</h2>
+        <p>SecLite is an offline Windows tool, not a cloud service. There is no account, no analytics endpoint, and no upload step. The report is a file on your disk.</p>
+        <p class="small" style="color:#9fc3ce">Reports can contain device names, hardware details, and security findings. Treat them like any other internal document and review before sharing.</p>
+      </div>
+      <div class="privacy-list reveal">
+        <div class="privacy-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 7 8 6 8-6"/></svg><b>No account or email</b><span>Nothing to sign up for, nothing to remember.</span></div>
+        <div class="privacy-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M4 12h16M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><b>No telemetry</b><span>The app does not phone home or check for updates in the background.</span></div>
+        <div class="privacy-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/></svg><b>Local evidence</b><span>WMI, registry, and policy reads stay on the machine.</span></div>
+        <div class="privacy-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><b>Reports in Documents</b><span>Installed builds write to <span class="mono">Documents\SecLite Reports</span>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Install</p><h2>Four steps, about a minute.</h2></div>
+        <p>The setup installs per machine under Program Files and creates Start Menu and desktop shortcuts. Prefer no installer? The portable ZIP runs from any folder.</p>
+      </div>
+      <div class="install-grid">
+        <article class="step reveal"><b class="num">01</b><h3>Download</h3><p>Use the installer for a normal Windows install, or the ZIP for a portable copy.</p></article>
+        <article class="step reveal"><b class="num">02</b><h3>Approve UAC</h3><p>Setup needs administrator access to write to Program Files and register the uninstaller.</p></article>
+        <article class="step reveal"><b class="num">03</b><h3>Launch</h3><p>Open SecLite from the Start Menu or desktop. The scan asks for elevation again for full diagnostics.</p></article>
+        <article class="step reveal"><b class="num">04</b><h3>Read the report</h3><p>The case file opens in your browser and is saved under <span class="mono">Documents\SecLite Reports</span>.</p></article>
+      </div>
+      <div class="notice warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <div><b>Before you run the installer.</b> This build is unsigned while the CoryTech code-signing certificate is being issued. Verify the SHA-256 below before running it. The SHA-256 is shown below and in <span class="mono">downloads\SHA256SUMS.txt</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section release" id="release">
+    <div class="wrap release-grid">
+      <div class="release-copy reveal">
+        <p class="eyebrow">Release notes</p>
+        <h2>What is in 1.2.2.</h2>
+        <p>Four architecture builds, one honest installer, and a download page that picks your PC for you.</p>
+        <ul class="release-list">
+          <li><b>Your build is preselected</b><span>The download section reads this browser's Windows architecture and highlights the matching installer, or the x86, ARM64, and ARM32 portable ZIPs, with sizes and hashes ready to copy.</span></li>
+          <li><b>Windows RT / ARM32, best effort</b><span>An ARM32 portable build is published for legacy 32-bit ARM Windows. Stock Windows RT blocks third-party desktop programs and has no modern browser, so it is portable only and not a supported install.</span></li>
+          <li><b>One setup for the usual PCs</b><span>The single setup EXE still covers x64, x86, and ARM64, and the report names the CPU architecture it found in the device inventory.</span></li>
+          <li><b>Runs on PowerShell 4.0+</b><span>The engine now requires PowerShell 4.0 instead of 5.1, so older supported Windows 10 builds can run the portable scan.</span></li>
+        </ul>
+      </div>
+      <article class="verify-card reveal">
+        <h3>Verify before you run it</h3>
+        <p>Compare the SHA-256 shown on the download card, or check the file locally:</p>
+        <div class="hashbox"><code id="verify-cmd">Get-FileHash .\SecLite-Setup-1.2.2.exe -Algorithm SHA256</code><button class="copy" type="button" data-copy="verify-cmd" aria-live="polite">COPY</button></div>
+        <p class="small">Both downloads are listed in <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>; use the portable ZIP filename on its card for that check. This build is unsigned, so SmartScreen may ask you to confirm the publisher.</p>
+        <div class="verify-actions">
+          <a class="btn btn-secondary" href="downloads/LICENSE.txt">Read the license</a>
+          <a class="btn btn-secondary" href="#download">Jump to downloads</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section download" id="download">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Download</p><h2>SecLite 1.2.2</h2></div>
+        <p>Free to download and use. The site checks this PC's Windows architecture and preselects the matching build. Windows 10 and 11 desktops and laptops only; no mobile build, no account, no upsell.</p>
+      </div>
+      <div class="chooser reveal">
+        <script type="application/json" id="download-data">{"x64":{"label":"Intel or AMD 64-bit","note":"The standard build for most desktops and laptops.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.2.2.exe","installerName":"SecLite-Setup-1.2.2.exe","installerSize":"571 KB","installerSha":"7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21","portable":"downloads/SecLite-1.2.2-x64-portable.zip","portableName":"SecLite-1.2.2-x64-portable.zip","portableSize":"270 KB","portableSha":"bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380"},"x86":{"label":"32-bit Windows","note":"For older PCs running 32-bit Windows 10.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.2.2.exe","installerName":"SecLite-Setup-1.2.2.exe","installerSize":"571 KB","installerSha":"7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21","portable":"downloads/SecLite-1.2.2-x86-portable.zip","portableName":"SecLite-1.2.2-x86-portable.zip","portableSize":"270 KB","portableSha":"e05bbbe684a4c60fe6528a65645009f37ef6423d70a4496693e6d65a2e4cd27b"},"ARM64":{"label":"Windows on ARM64","note":"Snapdragon X, Surface Pro X, and other ARM64 PCs.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.2.2.exe","installerName":"SecLite-Setup-1.2.2.exe","installerSize":"571 KB","installerSha":"7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21","portable":"downloads/SecLite-1.2.2-ARM64-portable.zip","portableName":"SecLite-1.2.2-ARM64-portable.zip","portableSize":"270 KB","portableSha":"e9e45bd64ad7db14a18c7844ab5be7dd37d3c3e7f98128ac2cfee4676e8ac71c"},"ARM32":{"label":"Windows RT / 32-bit ARM","note":"Portable only. Best effort on Windows RT and legacy 32-bit ARM Windows.","support":"best-effort","installerSupported":false,"installer":null,"installerName":null,"installerSize":null,"installerSha":null,"portable":"downloads/SecLite-1.2.2-ARM32-portable.zip","portableName":"SecLite-1.2.2-ARM32-portable.zip","portableSize":"270 KB","portableSha":"7222f79e2452d42d763d001c167c44e1b859e81ec42a4d68d74ed678ba1404e9"}}</script>
+        <div class="chooser-head">
+          <div>
+            <p class="chooser-title">1. Choose this PC</p>
+            <p class="chooser-note" id="detect-note">Checking this browser for its Windows architecture&hellip;</p>
+          </div>
+        </div>
+        <noscript><p class="chooser-note">JavaScript is off, so the x64 build is shown. The x86, ARM64, and ARM32 ZIPs are listed in <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>.</p></noscript>
+        <div class="arch-grid" id="arch-grid" role="radiogroup" aria-label="Windows architecture">
+          <button class="arch-btn" type="button" role="radio" aria-checked="true" data-arch="x64">
+            <span class="arch-top"><b>x64</b><span class="arch-pick" hidden>Selected</span></span>
+            <span class="arch-name">Intel or AMD 64-bit</span>
+            <span class="arch-note">Most desktops and laptops</span>
+          </button>
+          <button class="arch-btn" type="button" role="radio" aria-checked="false" data-arch="x86">
+            <span class="arch-top"><b>x86</b><span class="arch-pick" hidden>Selected</span></span>
+            <span class="arch-name">32-bit Windows</span>
+            <span class="arch-note">Older 32-bit Windows 10 PCs</span>
+          </button>
+          <button class="arch-btn" type="button" role="radio" aria-checked="false" data-arch="ARM64">
+            <span class="arch-top"><b>ARM64</b><span class="arch-pick" hidden>Selected</span></span>
+            <span class="arch-name">Windows on ARM64</span>
+            <span class="arch-note">Snapdragon X, Surface Pro X</span>
+          </button>
+          <button class="arch-btn" type="button" role="radio" aria-checked="false" data-arch="ARM32">
+            <span class="arch-top"><b>ARM32</b><span class="arch-pick" hidden>Selected</span></span>
+            <span class="arch-name">Windows RT / 32-bit ARM</span>
+            <span class="arch-note">Portable only, best effort</span>
+          </button>
+        </div>
+        <div class="pick-grid">
+          <article class="download-card primary" id="card-installer">
+            <header><div><h3>Windows installer</h3><p>Installs under Program Files, adds shortcuts, and registers an uninstaller.</p></div><span class="recommended">Recommended</span></header>
+            <a class="btn btn-primary" id="installer-btn" href="downloads/SecLite-Setup-1.2.2.exe" download>Download setup</a>
+            <div class="filemeta"><span id="installer-file">SecLite-Setup-1.2.2.exe</span><span id="installer-size">571 KB</span><span>v1.2.2</span><span>One setup for x64, x86, and ARM64</span></div>
+            <div class="hashbox"><code id="installer-hash">7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21</code><button class="copy" type="button" data-copy="installer-hash" aria-live="polite">COPY</button></div>
+          </article>
+          <article class="download-card arm-note" id="card-arm-note" hidden>
+            <header><div><h3>Portable only on ARM32</h3><p>Stock Windows RT does not allow third-party desktop installers, so there is no ARM32 setup.</p></div><span class="badge-soft">Best effort</span></header>
+            <p class="arm-detail">Use the portable ZIP below. It needs PowerShell 4.0 or later, and the HTML report needs a browser that stock Windows RT does not include. On any normal Windows 10 or 11 PC, choose x64, x86, or ARM64 instead.</p>
+          </article>
+          <article class="download-card" id="card-portable">
+            <header><div><h3>Portable ZIP</h3><p>No installer. Extract and run <span class="mono">Run.cmd</span> from the folder. Reports stay beside the app.</p></div></header>
+            <a class="btn btn-secondary" id="portable-btn" href="downloads/SecLite-1.2.2-x64-portable.zip" download>Download ZIP</a>
+            <div class="filemeta"><span id="portable-file">SecLite-1.2.2-x64-portable.zip</span><span id="portable-size">270 KB</span><span id="portable-note">Runs from any folder without installing.</span></div>
+            <div class="hashbox"><code id="portable-hash">bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380</code><button class="copy" type="button" data-copy="portable-hash" aria-live="polite">COPY</button></div>
+          </article>
+        </div>
+        <p class="download-foot">Every file is listed in <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a> &middot; <a href="downloads/LICENSE.txt">License</a></p>
+      </div>
+      <div class="req">
+        <span><b>OS</b> Windows 10 or 11</span>
+        <span><b>PowerShell</b> 4.0+ (5.1 recommended)</span>
+        <span><b>Device</b> Desktop or laptop</span>
+        <span><b>CPU</b> x64, x86, ARM64, or ARM32</span>
+        <span><b>Admin</b> Optional, improves coverage</span>
+        <span><b>Network</b> Not required</span>
+        <span><b>Price</b> Free</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap faq">
+      <div class="reveal">
+        <p class="eyebrow">Questions</p>
+        <h2>The short answers.</h2>
+        <p>If something is not covered here, the README in the package has the full behaviour and known limits.</p>
+      </div>
+      <div class="faq-list reveal">
+        <details open><summary>Is SecLite really free?</summary><p>Yes. There is no account, subscription, trial timer, or paid tier. The public build is free for personal and internal business use under the included <a href="downloads/LICENSE.txt">license</a>.</p></details>
+        <details><summary>Is it open source?</summary><p>No. SecLite is freeware, not open source. The license permits personal and internal business use but does not permit selling or redistributing modified copies. The full terms ship with the app and are linked above.</p></details>
+        <details><summary>Does it work on phones or tablets?</summary><p>No. SecLite is a Windows desktop and laptop tool. It audits local Windows configuration and has no mobile app.</p></details>
+        <details><summary>Which download should I choose?</summary><p>The chooser preselects the build that matches this browser's Windows architecture. If it cannot tell, open <b>Settings &gt; System &gt; About</b> and check <span class="mono">System type</span>. x64 covers most Intel and AMD PCs, x86 is for 32-bit Windows 10, and ARM64 is for Snapdragon X, Surface Pro X, and similar PCs. The installer works on x64, x86, and ARM64; ARM32 is portable only.</p></details>
+        <details><summary>Does it work on Windows on ARM?</summary><p>Yes for ARM64: SecLite runs under native ARM64 PowerShell 5.1, and the report names the CPU architecture it found. An ARM32 portable build is also published for legacy 32-bit ARM Windows, but stock Windows RT blocks third-party desktop programs, only ships PowerShell 4.0, and lacks a modern browser for the report. Treat ARM32 as best effort, not a supported install.</p></details>
+        <details><summary>Do I need to install anything else?</summary><p>No. Windows PowerShell 4.0 or later (5.1 recommended) and the .NET Framework used by the setup are already part of Windows 10 and 11. There is no runtime, database, or account to install.</p></details>
+        <details><summary>Does it send my report anywhere?</summary><p>No. The scan runs locally and the report is written to disk. SecLite does not upload reports, collect analytics, or contact a server.</p></details>
+        <details><summary>Will it change my security settings?</summary><p>No. The audit is read-only. A separate remediation script can be generated, but it is dry-run by default and only changes anything when you run it with <span class="mono">-Apply</span>.</p></details>
+        <details><summary>Why does it ask for administrator access?</summary><p>Elevation lets two checks read Defender exclusions and BitLocker state. If you decline, SecLite still scans and reports those controls as Unknown instead of failing.</p></details>
+        <details><summary>Windows showed a SmartScreen warning. What now?</summary><p>Verify the installer's SHA-256 against the value on the download card or <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>. Only then choose <b>More info</b> and <b>Run anyway</b>. A signed build is the cleaner long-term fix.</p></details>
+        <details><summary>How do updates work?</summary><p>Download the newer setup and run it over the old version. Your reports in Documents are not removed or overwritten. SecLite does not update itself in the background.</p></details>
+        <details><summary>Can I use it on a work laptop?</summary><p>Yes, if your organisation allows local audit tools. The scan is read-only, but check your internal policy before installing or sharing reports.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div class="footer-brand"><img src="assets/seclite-icon.png" alt=""><span>SecLite<small>by CoryTech</small></span></div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#why">Why SecLite</a>
+        <a href="#checks">Checks</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#install">Install</a>
+        <a href="#release">Release notes</a>
+        <a href="downloads/SHA256SUMS.txt">Checksums</a>
+        <a href="downloads/LICENSE.txt">License</a>
+        <a href="downloads/SecLite-Project-Report.pdf">Project report (PDF)</a>
+        <a href="#download">Download</a>
+      </nav>
+    </div>
+    <p class="footer-copy">SecLite 1.2.2 &middot; Free for Windows desktops and laptops &middot; x64, x86, ARM64, ARM32 portable &middot; &copy; 2026 CoryTech. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var key = 'seclite-site-theme';
+  var button = document.getElementById('theme');
+  var icon = document.getElementById('theme-icon');
+  var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>';
+  var moon = '<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>';
+  function paint(theme){
+    root.setAttribute('data-theme', theme);
+    if (icon) icon.innerHTML = theme === 'dark' ? moon : sun;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#14110e' : '#efe6d3');
+  }
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch(e) {}
+  paint(stored === 'dark' ? 'dark' : 'light');
+  if (button) {
+    button.addEventListener('click', function(){
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      paint(next);
+      try { localStorage.setItem(key, next); } catch(e) {}
+    });
+  }
+
+  document.querySelectorAll('.copy').forEach(function(copy){
+    copy.addEventListener('click', function(){
+      var target = document.getElementById(copy.getAttribute('data-copy'));
+      if (!target) return;
+      var text = (target.textContent || '').trim();
+      var timer = null;
+      function reset(){ copy.textContent = 'COPY'; copy.classList.remove('done'); }
+      function flash(label){
+        copy.textContent = label;
+        copy.classList.add('done');
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(reset, 1600);
+      }
+      function fallback(){
+        var range = document.createRange(); range.selectNodeContents(target);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        var copied = false;
+        try { copied = document.execCommand('copy'); } catch(e) {}
+        if (copied) { sel.removeAllRanges(); flash('COPIED'); }
+        else { flash('SELECTED'); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){ flash('COPIED'); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  var reveal = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) { entry.target.classList.add('in'); observer.unobserve(entry.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    reveal.forEach(function(el){ observer.observe(el); });
+  } else {
+    reveal.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+<script>
+(function(){
+  var dataEl = document.getElementById('download-data');
+  if (!dataEl) return;
+  var data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  var group = document.getElementById('arch-grid');
+  if (!group) return;
+  var buttons = Array.prototype.slice.call(group.querySelectorAll('[data-arch]'));
+  var note = document.getElementById('detect-note');
+  var detected = null;
+  var current = 'x64';
+  var LABELS = { x64: '64-bit x64', x86: '32-bit x86', ARM64: 'ARM64', ARM32: '32-bit ARM (ARM32)' };
+  var ui = {
+    installerCard: document.getElementById('card-installer'),
+    armNote: document.getElementById('card-arm-note'),
+    installerBtn: document.getElementById('installer-btn'),
+    installerFile: document.getElementById('installer-file'),
+    installerSize: document.getElementById('installer-size'),
+    installerHash: document.getElementById('installer-hash'),
+    portableBtn: document.getElementById('portable-btn'),
+    portableFile: document.getElementById('portable-file'),
+    portableSize: document.getElementById('portable-size'),
+    portableHash: document.getElementById('portable-hash'),
+    portableNote: document.getElementById('portable-note'),
+    hero: document.getElementById('hero-download'),
+    verifyCmd: document.getElementById('verify-cmd')
+  };
+
+  function text(el, value){ if (el) el.textContent = value; }
+
+  function select(arch, keepNote){
+    var item = data[arch];
+    if (!item) return;
+    current = arch;
+    var hasInstaller = !!item.installer;
+    buttons.forEach(function(button){
+      var id = button.getAttribute('data-arch');
+      var on = id === arch;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-checked', on ? 'true' : 'false');
+      var chip = button.querySelector('.arch-pick');
+      if (chip) {
+        chip.textContent = id === detected ? 'This PC' : 'Selected';
+        chip.hidden = !(on || id === detected);
+      }
+    });
+    if (ui.installerCard) ui.installerCard.hidden = !hasInstaller;
+    if (ui.armNote) ui.armNote.hidden = hasInstaller;
+    if (hasInstaller) {
+      if (ui.installerBtn) ui.installerBtn.setAttribute('href', item.installer);
+      text(ui.installerFile, item.installerName);
+      text(ui.installerSize, item.installerSize);
+      text(ui.installerHash, item.installerSha);
+    }
+    if (ui.portableBtn) ui.portableBtn.setAttribute('href', item.portable);
+    text(ui.portableFile, item.portableName);
+    text(ui.portableSize, item.portableSize);
+    text(ui.portableHash, item.portableSha);
+    text(ui.portableNote, item.support === 'best-effort' ? 'Portable build; read the ARM32 note first.' : 'Runs from any folder without installing.');
+    if (ui.hero) ui.hero.setAttribute('href', hasInstaller ? item.installer : item.portable);
+    if (ui.verifyCmd) ui.verifyCmd.textContent = 'Get-FileHash .\\' + (hasInstaller ? item.installerName : item.portableName) + ' -Algorithm SHA256';
+    if (note && !keepNote) {
+      if (detected === arch) note.textContent = 'Detected this PC: ' + LABELS[arch] + '. That build is selected.';
+      else if (detected) note.textContent = 'Detected this PC: ' + LABELS[detected] + '. You are viewing the ' + LABELS[arch] + ' build instead.';
+      else note.textContent = 'Could not detect this Windows architecture from the browser. Open Settings > System > About and match System type below.';
+    }
+  }
+
+  var isWindows = false;
+  try { isWindows = /Windows/i.test(navigator.userAgent || ''); } catch (e) {}
+
+  function detect(){
+    if (!isWindows) {
+      if (note) note.textContent = 'This browser is not running on Windows. Choose the build that matches the PC where you will install SecLite.';
+      return;
+    }
+    var settled = false;
+    var guard = null;
+    function finish(arch){
+      if (settled || !data[arch]) return;
+      settled = true;
+      if (guard) clearTimeout(guard);
+      detected = arch;
+      select(arch);
+    }
+    function fallback(){
+      if (settled) return;
+      var ua = navigator.userAgent || '';
+      if (/Windows RT/i.test(ua) || /ARM;.*Trident/i.test(ua)) return finish('ARM32');
+      if (/ARM64|aarch64/i.test(ua)) return finish('ARM64');
+      if (/WOW64|Win64|x64/i.test(ua)) return finish('x64');
+      if (/Windows NT/i.test(ua)) return finish('x86');
+      if (note) note.textContent = 'Could not detect this Windows architecture from the browser. Open Settings > System > About and match System type below.';
+    }
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      try {
+        navigator.userAgentData.getHighEntropyValues(['architecture', 'bitness']).then(function(values){
+          var arch = null;
+          if (values.architecture === 'arm') arch = values.bitness === '64' ? 'ARM64' : 'ARM32';
+          else if (values.architecture === 'x86') arch = values.bitness === '64' ? 'x64' : 'x86';
+          if (arch) finish(arch); else fallback();
+        }, fallback);
+        guard = setTimeout(fallback, 1500);
+        return;
+      } catch (e) {}
+    }
+    fallback();
+  }
+
+  buttons.forEach(function(button){
+    button.addEventListener('click', function(){ select(button.getAttribute('data-arch')); });
+  });
+  group.addEventListener('keydown', function(event){
+    var index = buttons.indexOf(document.activeElement);
+    if (index < 0) return;
+    var step = (event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : ((event.key === 'ArrowLeft' || event.key === 'ArrowUp') ? -1 : 0);
+    if (!step) return;
+    event.preventDefault();
+    var next = buttons[(index + step + buttons.length) % buttons.length];
+    next.focus();
+    select(next.getAttribute('data-arch'));
+  });
+
+  select(current, true);
+  detect();
+})();
+</script>
+</body>
+</html>
