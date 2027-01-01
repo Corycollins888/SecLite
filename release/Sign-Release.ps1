@@ -101,15 +101,15 @@ Write-Host "  Expires: $($cert.NotAfter)" -ForegroundColor DarkGray
 
 # Collect artifacts to sign
 $artifacts = @()
-$packageName = "SecLite-1.2.2"
-$setupExe = Join-Path $OutputRoot "SecLite-Setup-1.2.2.exe"
+$packageName = "SecLite-1.3.0"
+$setupExe = Join-Path $OutputRoot "SecLite-Setup-1.3.0.exe"
 if (Test-Path -LiteralPath $setupExe) { $artifacts += $setupExe }
 
-$zipFiles = Get-ChildItem -LiteralPath $OutputRoot -Filter 'SecLite-1.2.2-*-portable.zip' -File | Sort-Object Name
+$zipFiles = Get-ChildItem -LiteralPath $OutputRoot -Filter 'SecLite-1.3.0-*-portable.zip' -File | Sort-Object Name
 foreach ($zip in $zipFiles) { $artifacts += $zip.FullName }
 
 if ($artifacts.Count -eq 0) {
-    throw "No release artifacts found in $OutputRoot for version 1.2.2."
+    throw "No release artifacts found in $OutputRoot for version 1.3.0."
 }
 
 Write-Host ''

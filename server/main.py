@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from server.db import DB_PATH, get_scan, insert_live_sample, insert_scan, init_db, list_scans, get_telemetry
 from server.scan import ROOT, run_scan
 
-app = FastAPI(title="SecLite Server", version="1.2.2")
+app = FastAPI(title="SecLite Server", version="1.3.0")
 
 REPORTS_DIR = ROOT / "reports"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -92,7 +92,7 @@ async def health() -> dict[str, str]:
 async def root() -> dict[str, Any]:
     return {
         "name": "SecLite Server",
-        "version": "1.2.2",
+        "version": "1.3.0",
         "docs": "/docs",
         "health": "/health",
         "endpoints": ["/scan", "/scans", "/scans/{scan_id}", "/telemetry/{scan_id}", "/report/{scan_id}", "/live", "/reports"],

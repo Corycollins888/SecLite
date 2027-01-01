@@ -20,7 +20,7 @@ try{var t=localStorage.getItem('seclite-site-theme');if(t==='dark'||t==='light')
   "name": "SecLite",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Windows 10, Windows 11",
-  "softwareVersion": "1.2.2",
+  "softwareVersion": "1.3.0",
   "description": "Free, read-only Windows security baseline auditor with 40 checks, a live device dashboard, and a local HTML case-file report.",
   "isAccessibleForFree": true,
   "publisher": { "@type": "Organization", "name": "CoryTech" },
@@ -182,6 +182,7 @@ p{margin-bottom:16px}
 .hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:20px}
 .hero-meta b{color:var(--ink);font-weight:700}
 .dot{width:4px;height:4px;border-radius:50%;background:var(--line2);display:inline-block;vertical-align:middle;margin:0 6px}
+.beta-dot{display:inline-block;vertical-align:middle;margin:0 6px;padding:1px 7px;border-radius:999px;background:rgba(150,112,10,.16);color:#8a6408;font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .freebadges{display:flex;flex-wrap:wrap;gap:7px}
 .pill{
   display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);
@@ -503,16 +504,16 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix
         <h1>See what your PC is <em>really</em> exposed to.</h1>
         <p class="lead">SecLite reads 40 security controls from Windows, scores the machine, and builds a local case-file report you can actually understand. No account. No cloud. Nothing changed without your say-so.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" id="hero-download" href="downloads/SecLite-Setup-1.2.2.exe" download>
+          <a class="btn btn-primary" id="hero-download" href="downloads/SecLite-Setup-1.3.0.exe" download>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             Download for Windows
           </a>
           <a class="btn btn-secondary" href="#download">Choose another build</a>
         </div>
         <div class="hero-meta">
-          <span>v1.2.2</span><span class="dot"></span>
-          <span>Built 2026-11-16</span><span class="dot"></span>
-          <span><b>571 KB</b> installer</span><span class="dot"></span>
+          <span>v1.3.0</span><span class="beta-dot">Beta</span><span class="dot"></span>
+          <span>Built 2027-01-01</span><span class="dot"></span>
+          <span><b>609 KB</b> installer</span><span class="dot"></span>
           <span>Windows 10 &amp; 11</span><span class="dot"></span>
           <span>x64 / x86 / ARM64 / ARM32</span>
         </div>
@@ -705,7 +706,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix
     <div class="wrap release-grid">
       <div class="release-copy reveal">
         <p class="eyebrow">Release notes</p>
-        <h2>What is in 1.2.2.</h2>
+        <h2>What is in 1.3.0.</h2>
         <p>Four architecture builds, one honest installer, and a download page that picks your PC for you.</p>
         <ul class="release-list">
           <li><b>Your build is preselected</b><span>The download section reads this browser's Windows architecture and highlights the matching installer, or the x86, ARM64, and ARM32 portable ZIPs, with sizes and hashes ready to copy.</span></li>
@@ -717,7 +718,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix
       <article class="verify-card reveal">
         <h3>Verify before you run it</h3>
         <p>Compare the SHA-256 shown on the download card, or check the file locally:</p>
-        <div class="hashbox"><code id="verify-cmd">Get-FileHash .\SecLite-Setup-1.2.2.exe -Algorithm SHA256</code><button class="copy" type="button" data-copy="verify-cmd" aria-live="polite">COPY</button></div>
+        <div class="hashbox"><code id="verify-cmd">Get-FileHash .\SecLite-Setup-1.3.0.exe -Algorithm SHA256</code><button class="copy" type="button" data-copy="verify-cmd" aria-live="polite">COPY</button></div>
         <p class="small">Both downloads are listed in <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>; use the portable ZIP filename on its card for that check. This build is unsigned, so SmartScreen may ask you to confirm the publisher.</p>
         <div class="verify-actions">
           <a class="btn btn-secondary" href="downloads/LICENSE.txt">Read the license</a>
@@ -730,11 +731,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix
   <section class="section download" id="download">
     <div class="wrap">
       <div class="section-head reveal">
-        <div><p class="eyebrow">Download</p><h2>SecLite 1.2.2</h2></div>
+        <div><p class="eyebrow">Download</p><h2>SecLite 1.3.0</h2></div>
         <p>Free to download and use. The site checks this PC's Windows architecture and preselects the matching build. Windows 10 and 11 desktops and laptops only; no mobile build, no account, no upsell.</p>
       </div>
       <div class="chooser reveal">
-        <script type="application/json" id="download-data">{"x64":{"label":"Intel or AMD 64-bit","note":"The standard build for most desktops and laptops.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.2.2.exe","installerName":"SecLite-Setup-1.2.2.exe","installerSize":"571 KB","installerSha":"7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21","portable":"downloads/SecLite-1.2.2-x64-portable.zip","portableName":"SecLite-1.2.2-x64-portable.zip","portableSize":"270 KB","portableSha":"bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380"},"x86":{"label":"32-bit Windows","note":"For older PCs running 32-bit Windows 10.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.2.2.exe","installerName":"SecLite-Setup-1.2.2.exe","installerSize":"571 KB","installerSha":"7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21","portable":"downloads/SecLite-1.2.2-x86-portable.zip","portableName":"SecLite-1.2.2-x86-portable.zip","portableSize":"270 KB","portableSha":"e05bbbe684a4c60fe6528a65645009f37ef6423d70a4496693e6d65a2e4cd27b"},"ARM64":{"label":"Windows on ARM64","note":"Snapdragon X, Surface Pro X, and other ARM64 PCs.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.2.2.exe","installerName":"SecLite-Setup-1.2.2.exe","installerSize":"571 KB","installerSha":"7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21","portable":"downloads/SecLite-1.2.2-ARM64-portable.zip","portableName":"SecLite-1.2.2-ARM64-portable.zip","portableSize":"270 KB","portableSha":"e9e45bd64ad7db14a18c7844ab5be7dd37d3c3e7f98128ac2cfee4676e8ac71c"},"ARM32":{"label":"Windows RT / 32-bit ARM","note":"Portable only. Best effort on Windows RT and legacy 32-bit ARM Windows.","support":"best-effort","installerSupported":false,"installer":null,"installerName":null,"installerSize":null,"installerSha":null,"portable":"downloads/SecLite-1.2.2-ARM32-portable.zip","portableName":"SecLite-1.2.2-ARM32-portable.zip","portableSize":"270 KB","portableSha":"7222f79e2452d42d763d001c167c44e1b859e81ec42a4d68d74ed678ba1404e9"}}</script>
+        <script type="application/json" id="download-data">{"x64":{"label":"Intel or AMD 64-bit","note":"The standard build for most desktops and laptops.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.3.0.exe","installerName":"SecLite-Setup-1.3.0.exe","installerSize":"609 KB","installerSha":"dc15ca6512791a146c0c9af8f0cdd92627b0c38d6fa805e530679c63ee907eb6","portable":"downloads/SecLite-1.3.0-x64-portable.zip","portableName":"SecLite-1.3.0-x64-portable.zip","portableSize":"280 KB","portableSha":"184444b63ec8095bc50851df57f218bfc55690f4ab5facd177585d9310b72743"},"x86":{"label":"32-bit Windows","note":"For older PCs running 32-bit Windows 10.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.3.0.exe","installerName":"SecLite-Setup-1.3.0.exe","installerSize":"609 KB","installerSha":"dc15ca6512791a146c0c9af8f0cdd92627b0c38d6fa805e530679c63ee907eb6","portable":"downloads/SecLite-1.3.0-x86-portable.zip","portableName":"SecLite-1.3.0-x86-portable.zip","portableSize":"280 KB","portableSha":"95698e9fa29515ef03d197d249dce97859c231f7ceed99debe8930e665a84ef0"},"ARM64":{"label":"Windows on ARM64","note":"Snapdragon X, Surface Pro X, and other ARM64 PCs.","support":"supported","installerSupported":true,"installer":"downloads/SecLite-Setup-1.3.0.exe","installerName":"SecLite-Setup-1.3.0.exe","installerSize":"609 KB","installerSha":"dc15ca6512791a146c0c9af8f0cdd92627b0c38d6fa805e530679c63ee907eb6","portable":"downloads/SecLite-1.3.0-ARM64-portable.zip","portableName":"SecLite-1.3.0-ARM64-portable.zip","portableSize":"280 KB","portableSha":"5533a1e0424b238f6f0192128a93289bab82b6b9e70c7f3c8d67461a9062e966"},"ARM32":{"label":"Windows RT / 32-bit ARM","note":"Portable only. Best effort on Windows RT and legacy 32-bit ARM Windows.","support":"best-effort","installerSupported":false,"installer":null,"installerName":null,"installerSize":null,"installerSha":null,"portable":"downloads/SecLite-1.3.0-ARM32-portable.zip","portableName":"SecLite-1.3.0-ARM32-portable.zip","portableSize":"280 KB","portableSha":"90a820d1ff3e6819746bd4f2e957d50fe62c1dd6df9fd14843e384f38bae2f86"}}</script>
         <div class="chooser-head">
           <div>
             <p class="chooser-title">1. Choose this PC</p>
@@ -767,9 +768,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix
         <div class="pick-grid">
           <article class="download-card primary" id="card-installer">
             <header><div><h3>Windows installer</h3><p>Installs under Program Files, adds shortcuts, and registers an uninstaller.</p></div><span class="recommended">Recommended</span></header>
-            <a class="btn btn-primary" id="installer-btn" href="downloads/SecLite-Setup-1.2.2.exe" download>Download setup</a>
-            <div class="filemeta"><span id="installer-file">SecLite-Setup-1.2.2.exe</span><span id="installer-size">571 KB</span><span>v1.2.2</span><span>One setup for x64, x86, and ARM64</span></div>
-            <div class="hashbox"><code id="installer-hash">7f5c585a490fbca61f3ca55f5f474e745cb4508fdcc93ed8b1e6492f24f95a21</code><button class="copy" type="button" data-copy="installer-hash" aria-live="polite">COPY</button></div>
+            <a class="btn btn-primary" id="installer-btn" href="downloads/SecLite-Setup-1.3.0.exe" download>Download setup</a>
+            <div class="filemeta"><span id="installer-file">SecLite-Setup-1.3.0.exe</span><span id="installer-size">609 KB</span><span>v1.3.0</span><span class="beta-dot">Beta</span><span>One setup for x64, x86, and ARM64</span></div>
+            <div class="hashbox"><code id="installer-hash">dc15ca6512791a146c0c9af8f0cdd92627b0c38d6fa805e530679c63ee907eb6</code><button class="copy" type="button" data-copy="installer-hash" aria-live="polite">COPY</button></div>
           </article>
           <article class="download-card arm-note" id="card-arm-note" hidden>
             <header><div><h3>Portable only on ARM32</h3><p>Stock Windows RT does not allow third-party desktop installers, so there is no ARM32 setup.</p></div><span class="badge-soft">Best effort</span></header>
@@ -777,9 +778,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix
           </article>
           <article class="download-card" id="card-portable">
             <header><div><h3>Portable ZIP</h3><p>No installer. Extract and run <span class="mono">Run.cmd</span> from the folder. Reports stay beside the app.</p></div></header>
-            <a class="btn btn-secondary" id="portable-btn" href="downloads/SecLite-1.2.2-x64-portable.zip" download>Download ZIP</a>
-            <div class="filemeta"><span id="portable-file">SecLite-1.2.2-x64-portable.zip</span><span id="portable-size">270 KB</span><span id="portable-note">Runs from any folder without installing.</span></div>
-            <div class="hashbox"><code id="portable-hash">bd198da8c49fd9920c3bc9afa6656e05bd7e9e001dcce2ecea96c0d8e8c15380</code><button class="copy" type="button" data-copy="portable-hash" aria-live="polite">COPY</button></div>
+            <a class="btn btn-secondary" id="portable-btn" href="downloads/SecLite-1.3.0-x64-portable.zip" download>Download ZIP</a>
+            <div class="filemeta"><span id="portable-file">SecLite-1.3.0-x64-portable.zip</span><span id="portable-size">280 KB</span><span id="portable-note">Runs from any folder without installing.</span></div>
+            <div class="hashbox"><code id="portable-hash">184444b63ec8095bc50851df57f218bfc55690f4ab5facd177585d9310b72743</code><button class="copy" type="button" data-copy="portable-hash" aria-live="polite">COPY</button></div>
           </article>
         </div>
         <p class="download-foot">Every file is listed in <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a> &middot; <a href="downloads/LICENSE.txt">License</a></p>
@@ -837,7 +838,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 42px;background:color-mix
         <a href="#download">Download</a>
       </nav>
     </div>
-    <p class="footer-copy">SecLite 1.2.2 &middot; Free for Windows desktops and laptops &middot; x64, x86, ARM64, ARM32 portable &middot; &copy; 2026 CoryTech. All rights reserved.</p>
+    <p class="footer-copy">SecLite 1.3.0 &middot; Free for Windows desktops and laptops &middot; x64, x86, ARM64, ARM32 portable &middot; &copy; 2026 CoryTech. All rights reserved.</p>
   </div>
 </footer>
 

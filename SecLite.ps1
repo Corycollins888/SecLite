@@ -96,7 +96,7 @@ $ProgressPreference = 'SilentlyContinue'
 # Identity, configuration, control catalogue
 # ---------------------------------------------------------------------------
 
-$script:Version = '1.2.2'
+$script:Version = '1.3.0'
 $script:SchemaVersion = 1
 $script:ScanId = [guid]::NewGuid().ToString('N')
 

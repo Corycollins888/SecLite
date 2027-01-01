@@ -554,6 +554,7 @@ $defaultZip = $archZips | Where-Object { $_.Id -eq 'x64' } | Select-Object -Firs
 $versionInfo = [ordered]@{
     product             = 'SecLite'
     version             = $Version
+    beta                = $true
     builtUtc            = $builtStamp
     architectures       = @('x64', 'x86', 'ARM64', 'ARM32')
     defaultArchitecture = 'x64'

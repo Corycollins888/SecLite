@@ -66,7 +66,7 @@ def fake_payload(score=72, scan_id="test-scan", **kwargs):
             "ScanTime": "2026-01-01 00:00:00",
             "Duration": 10.5,
             "Context": "standard user",
-            "Version": "1.2.2",
+            "Version": "1.3.0",
             "Accepted": [],
         },
         "findings": [
