@@ -296,6 +296,9 @@ registry estimates; updates are manual (SecLite does not self-update).
 
 ## For developers (files)
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and build steps so contributors can
+develop without guesswork.
+
 ```
 SecLite.ps1                     engine, collectors, checks, scoring, CLI
 Report.ps1                      HTML report renderer (dot-sourced)
